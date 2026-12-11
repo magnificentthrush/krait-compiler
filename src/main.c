@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ast.h"
 #include "diag.h"
 #include "lexer.h"
 
@@ -37,14 +38,20 @@ int main(int argc, char **argv)
     const char *source;
     int errors;
 
-    if (argc != 3 || strcmp(argv[1], "--tokens") != 0) {
-        fprintf(stderr, "usage: krait --tokens file.py\n");
+    if (argc != 3) {
+        fprintf(stderr, "usage: krait --tokens|--ast file.py\n");
         return 2;
     }
     source = read_source(argv[2]);
     diag_init(argv[2], source);
-    lexer_init(source);
-    lexer_dump();
+    if (strcmp(argv[1], "--tokens") == 0) {
+        lexer_init(source);
+        lexer_dump();
+    } else {
+        Program *program = parse(source);
+        if (diag_error_count() == 0)
+            ast_print(program);
+    }
     errors = diag_error_count();
     diag_flush();
     return errors > 0;

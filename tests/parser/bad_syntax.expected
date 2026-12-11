@@ -1,0 +1,28 @@
+tests/parser/bad_syntax.py:1:8: error: syntax error, unexpected end of line
+    1 | x = 1 +
+      |        ^
+tests/parser/bad_syntax.py:2:21: error: syntax error, unexpected end of line, expecting ':' or '['
+    2 | def f(a: int) -> int
+      |                     ^
+tests/parser/bad_syntax.py:3:16: error: syntax error, unexpected end of line
+    3 |     return a * 
+      |                ^
+tests/parser/bad_syntax.py:6:1: error: syntax error, unexpected name, expecting indent
+    6 | print("not indented")
+      | ^
+tests/parser/bad_syntax.py:7:7: error: syntax error, unexpected ','
+    7 | z = (1, 2)
+      |       ^
+tests/parser/bad_syntax.py:8:11: error: chained comparisons are not supported, use 'and'
+    8 | w = 1 < y < 5
+      |           ^
+tests/parser/bad_syntax.py:9:1: error: only a name, a field or a list element can be assigned to
+    9 | 3 = x
+      | ^
+tests/parser/bad_syntax.py:10:5: error: syntax error, unexpected integer, expecting name
+   10 | for 5 in xs:
+      |     ^
+tests/parser/bad_syntax.py:13:5: error: syntax error, unexpected indent
+   13 |     extra = 2
+      |     ^
+9 errors, 0 warnings

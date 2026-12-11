@@ -1,0 +1,81 @@
+Program
+|-- Assign
+|   |-- Name a
+|   `-- Binary -
+|       |-- Binary +
+|       |   |-- Int 1
+|       |   `-- Binary *
+|       |       |-- Int 2
+|       |       `-- Int 3
+|       `-- Binary /
+|           |-- Int 4
+|           `-- Int 5
+|-- Assign
+|   |-- Name b
+|   `-- Binary *
+|       |-- Binary +
+|       |   |-- Int 1
+|       |   `-- Int 2
+|       `-- Int 3
+|-- Assign
+|   |-- Name c
+|   `-- Unary -
+|       `-- Binary **
+|           |-- Int 2
+|           `-- Int 2
+|-- Assign
+|   |-- Name d
+|   `-- Binary **
+|       |-- Int 2
+|       `-- Binary **
+|           |-- Int 3
+|           `-- Int 2
+|-- Assign
+|   |-- Name e
+|   `-- Binary **
+|       |-- Int 2
+|       `-- Unary -
+|           `-- Int 1
+|-- Assign
+|   |-- Name f
+|   `-- Logical or
+|       |-- Logical and
+|       |   |-- Unary not
+|       |   |   `-- Compare ==
+|       |   |       |-- Name a
+|       |   |       `-- Name b
+|       |   `-- Compare <
+|       |       |-- Name c
+|       |       `-- Name d
+|       `-- Bool True
+|-- Assign
+|   |-- Name g
+|   `-- Attribute .name
+|       `-- Index
+|           |-- Index
+|           |   |-- Name xs
+|           |   `-- Int 1
+|           `-- Int 2
+|-- Assign
+|   |-- Name h
+|   `-- Binary +
+|       |-- Attribute .x
+|       |   `-- Call
+|       |       |-- Attribute .move
+|       |       |   `-- Name p
+|       |       |-- Int 1
+|       |       `-- Int 2
+|       `-- Call
+|           |-- Name len
+|           `-- List
+|               |-- Int 1
+|               |-- Int 2
+|               `-- Int 3
+|-- Assign
+|   |-- Name i
+|   `-- Compare is not
+|       |-- Name node
+|       `-- None
+`-- Assign
+    |-- Name j
+    `-- Str "one two"

@@ -1,0 +1,16 @@
+tests/parser/bad_arguments.py:1:15: error: a plain argument cannot follow a keyword argument
+    1 | print(end="", "x")
+      |               ^
+tests/parser/bad_arguments.py:2:2: error: the only supported decorator is @dataclass
+    2 | @property
+      |  ^
+tests/parser/bad_arguments.py:5:1: error: only a name, a field or a list element can be assigned to
+    5 | f() = 2
+      | ^
+tests/parser/bad_arguments.py:6:1: error: a list element cannot have a type annotation
+    6 | xs[0]: int = 4
+      | ^
+tests/parser/bad_arguments.py:7:8: error: syntax error, unexpected end of line
+    7 | while x
+      |        ^
+5 errors, 0 warnings

@@ -1,0 +1,91 @@
+Program
+|-- Import dataclass from dataclasses
+|-- Struct Point
+|   |-- Assign : int
+|   |   `-- Name x
+|   `-- Assign : int
+|       |-- Name y
+|       `-- Int 0
+|-- Class Stack
+|   |-- Function __init__(self)
+|   |   `-- Assign : list[int]
+|   |       |-- Attribute .items
+|   |       |   `-- Name self
+|   |       `-- List
+|   `-- Function push(self, value: int) -> None
+|       `-- Expression
+|           `-- Call
+|               |-- Attribute .append
+|               |   `-- Attribute .items
+|               |       `-- Name self
+|               `-- Name value
+|-- Function classify(n: int, name: str) -> str
+|   |-- Global count
+|   |-- Update +=
+|   |   |-- Name count
+|   |   `-- Int 1
+|   |-- If
+|   |   |-- Compare <
+|   |   |   |-- Name n
+|   |   |   `-- Int 0
+|   |   |-- Then
+|   |   |   `-- Return
+|   |   |       `-- Str "negative"
+|   |   `-- Else
+|   |       `-- If
+|   |           |-- Compare ==
+|   |           |   |-- Name n
+|   |           |   `-- Int 0
+|   |           |-- Then
+|   |           |   `-- Return
+|   |           |       `-- Str "zero"
+|   |           `-- Else
+|   |               `-- Pass
+|   `-- Return
+|       `-- Name name
+|-- Assign
+|   |-- Name count
+|   `-- Int 0
+|-- Assign : list[list[int]]
+|   |-- Name grid
+|   `-- List
+|       |-- List
+|       |   |-- Int 0
+|       |   `-- Int 0
+|       `-- List
+|           |-- Int 0
+|           `-- Int 0
+|-- For
+|   |-- Name i
+|   |-- Call
+|   |   |-- Name range
+|   |   |-- Int 0
+|   |   |-- Int 10
+|   |   `-- Int 2
+|   `-- Body
+|       |-- If
+|       |   |-- Compare ==
+|       |   |   |-- Name i
+|       |   |   `-- Int 4
+|       |   `-- Then
+|       |       `-- Continue
+|       `-- Assign
+|           |-- Index
+|           |   |-- Index
+|           |   |   |-- Name grid
+|           |   |   `-- Int 0
+|           |   `-- Int 1
+|           `-- Name i
+|-- While
+|   |-- Bool True
+|   `-- Body
+|       `-- Break
+`-- Expression
+    `-- Call
+        |-- Name print
+        |-- Str "done"
+        |-- Name count
+        |-- Keyword sep
+        |   `-- Str ", "
+        `-- Keyword end
+            `-- Str ""

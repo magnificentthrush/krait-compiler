@@ -1,0 +1,272 @@
+#include "ast.h"
+
+#include <stdio.h>
+#include <string.h>
+
+/* ---- construction -------------------------------------------------------- */
+
+Expr *expr_new(ExprKind kind, Loc loc)
+{
+    Expr *e = xalloc(sizeof(Expr));
+    e->kind = kind;
+    e->loc = loc;
+    return e;
+}
+
+Expr *expr_binary(ExprKind kind, Op op, Loc loc, Expr *left, Expr *right)
+{
+    Expr *e = expr_new(kind, loc);
+    e->binary.op = op;
+    e->binary.left = left;
+    e->binary.right = right;
+    return e;
+}
+
+Expr *expr_unary(Op op, Loc loc, Expr *operand)
+{
+    Expr *e = expr_new(EX_UNARY, loc);
+    e->unary.op = op;
+    e->unary.operand = operand;
+    return e;
+}
+
+Stmt *stmt_new(StmtKind kind, Loc loc)
+{
+    Stmt *s = xalloc(sizeof(Stmt));
+    s->kind = kind;
+    s->loc = loc;
+    return s;
+}
+
+TypeName *type_name_new(const char *name, TypeName *elem, Loc loc)
+{
+    TypeName *t = xalloc(sizeof(TypeName));
+    t->name = name;
+    t->elem = elem;
+    t->loc = loc;
+    return t;
+}
+
+const char *op_text(Op op)
+{
+    switch (op) {
+    case OP_ADD: return "+";
+    case OP_SUB: return "-";
+    case OP_MUL: return "*";
+    case OP_DIV: return "/";
+    case OP_FLOORDIV: return "//";
+    case OP_MOD: return "%";
+    case OP_POW: return "**";
+    case OP_NEG: return "-";
+    case OP_POS: return "+";
+    case OP_NOT: return "not";
+    case OP_EQ: return "==";
+    case OP_NE: return "!=";
+    case OP_LT: return "<";
+    case OP_LE: return "<=";
+    case OP_GT: return ">";
+    case OP_GE: return ">=";
+    case OP_IS: return "is";
+    case OP_IS_NOT: return "is not";
+    case OP_AND: return "and";
+    case OP_OR: return "or";
+    }
+    return "?";
+}
+
+/* ---- printing ------------------------------------------------------------ */
+
+/* The tree is first turned into labelled nodes. Drawing the branches is then
+ * one small function that does not care what the nodes mean. */
+typedef struct Node {
+    char *label;
+    List *kids;
+} Node;
+
+static Node *node(char *label)
+{
+    Node *n = xalloc(sizeof(Node));
+    n->label = label;
+    n->kids = list_new();
+    return n;
+}
+
+static void draw(const Node *n, const char *indent)
+{
+    for (int i = 0; i < n->kids->count; i++) {
+        const Node *kid = n->kids->items[i];
+        bool last = i == n->kids->count - 1;
+        printf("%s%s%s\n", indent, last ? "`-- " : "|-- ", kid->label);
+        draw(kid, format("%s%s", indent, last ? "    " : "|   "));
+    }
+}
+
+static Node *stmt_node(const Stmt *s);
+
+static char *type_name_text(const TypeName *t)
+{
+    return t->elem ? format("%s[%s]", t->name, type_name_text(t->elem))
+                   : format("%s", t->name);
+}
+
+static Node *expr_node(const Expr *e)
+{
+    Node *n = node(NULL);
+    char *label = NULL;
+
+    switch (e->kind) {
+    case EX_INT:   label = format("Int %lld", e->int_val); break;
+    case EX_FLOAT: label = format("Float %g", e->float_val); break;
+    case EX_BOOL:  label = format("Bool %s", e->bool_val ? "True" : "False"); break;
+    case EX_STR:   label = format("Str %s", quoted(e->str_val)); break;
+    case EX_NONE:  label = format("None"); break;
+    case EX_NAME:  label = format("Name %s", e->name.name); break;
+    case EX_LIST:
+        label = format("List");
+        for (int i = 0; i < e->list.elems->count; i++)
+            list_add(n->kids, expr_node(e->list.elems->items[i]));
+        break;
+    case EX_UNARY:
+        label = format("Unary %s", op_text(e->unary.op));
+        list_add(n->kids, expr_node(e->unary.operand));
+        break;
+    case EX_BINARY:
+    case EX_COMPARE:
+    case EX_LOGICAL:
+        label = format("%s %s", e->kind == EX_BINARY ? "Binary"
+                              : e->kind == EX_COMPARE ? "Compare" : "Logical",
+                       op_text(e->binary.op));
+        list_add(n->kids, expr_node(e->binary.left));
+        list_add(n->kids, expr_node(e->binary.right));
+        break;
+    case EX_CALL:
+        label = format("Call");
+        list_add(n->kids, expr_node(e->call.callee));
+        for (int i = 0; i < e->call.args->count; i++)
+            list_add(n->kids, expr_node(e->call.args->items[i]));
+        for (int i = 0; i < e->call.keywords->count; i++) {
+            const Keyword *k = e->call.keywords->items[i];
+            Node *kid = node(format("Keyword %s", k->name));
+            list_add(kid->kids, expr_node(k->value));
+            list_add(n->kids, kid);
+        }
+        break;
+    case EX_ATTR:
+        label = format("Attribute .%s", e->attr.name);
+        list_add(n->kids, expr_node(e->attr.object));
+        break;
+    case EX_INDEX:
+        label = format("Index");
+        list_add(n->kids, expr_node(e->index.object));
+        list_add(n->kids, expr_node(e->index.index));
+        break;
+    case EX_CAST:
+        label = format("Cast");
+        list_add(n->kids, expr_node(e->cast.operand));
+        break;
+    }
+    n->label = label;
+    return n;
+}
+
+static Node *block_node(const char *label, const List *stmts)
+{
+    Node *n = node(format("%s", label));
+    for (int i = 0; i < stmts->count; i++)
+        list_add(n->kids, stmt_node(stmts->items[i]));
+    return n;
+}
+
+static Node *func_node(const FuncDef *f)
+{
+    StrBuf sb = {0};
+
+    sb_text(&sb, format("Function %s(", f->name));
+    for (int i = 0; i < f->params->count; i++) {
+        const Param *p = f->params->items[i];
+        sb_text(&sb, i ? ", " : "");
+        sb_text(&sb, p->name);
+        if (p->annotation)
+            sb_text(&sb, format(": %s", type_name_text(p->annotation)));
+    }
+    sb_text(&sb, ")");
+    if (f->returns)
+        sb_text(&sb, format(" -> %s", type_name_text(f->returns)));
+    return block_node(sb_str(&sb), f->body);
+}
+
+static Node *stmt_node(const Stmt *s)
+{
+    Node *n = node(NULL);
+
+    switch (s->kind) {
+    case ST_EXPR:
+        n->label = "Expression";
+        list_add(n->kids, expr_node(s->expr));
+        break;
+    case ST_ASSIGN:
+        n->label = s->assign.annotation
+                 ? format("Assign : %s", type_name_text(s->assign.annotation)) : "Assign";
+        list_add(n->kids, expr_node(s->assign.target));
+        if (s->assign.value)
+            list_add(n->kids, expr_node(s->assign.value));
+        break;
+    case ST_UPDATE:
+        n->label = format("Update %s=", op_text(s->update.op));
+        list_add(n->kids, expr_node(s->update.target));
+        list_add(n->kids, expr_node(s->update.value));
+        break;
+    case ST_IF:
+        n->label = "If";
+        list_add(n->kids, expr_node(s->if_.cond));
+        list_add(n->kids, block_node("Then", s->if_.then));
+        if (s->if_.otherwise)
+            list_add(n->kids, block_node("Else", s->if_.otherwise));
+        break;
+    case ST_WHILE:
+        n->label = "While";
+        list_add(n->kids, expr_node(s->while_.cond));
+        list_add(n->kids, block_node("Body", s->while_.body));
+        break;
+    case ST_FOR:
+        n->label = "For";
+        list_add(n->kids, expr_node(s->for_.target));
+        list_add(n->kids, expr_node(s->for_.iterable));
+        list_add(n->kids, block_node("Body", s->for_.body));
+        break;
+    case ST_BREAK:    n->label = "Break"; break;
+    case ST_CONTINUE: n->label = "Continue"; break;
+    case ST_PASS:     n->label = "Pass"; break;
+    case ST_RETURN:
+        n->label = "Return";
+        if (s->expr)
+            list_add(n->kids, expr_node(s->expr));
+        break;
+    case ST_GLOBAL: {
+        StrBuf sb = {0};
+        sb_text(&sb, "Global");
+        for (int i = 0; i < s->global.names->count; i++)
+            sb_text(&sb, format("%s %s", i ? "," : "", (char *)s->global.names->items[i]));
+        n->label = sb.data;
+        break;
+    }
+    case ST_IMPORT:
+        n->label = s->import.name
+                 ? format("Import %s from %s", s->import.name, s->import.module)
+                 : format("Import %s", s->import.module);
+        break;
+    case ST_FUNC:
+        return func_node(s->func);
+    case ST_CLASS:
+        return block_node(format("%s %s", s->cls->is_struct ? "Struct" : "Class",
+                                 s->cls->name), s->cls->body);
+    }
+    return n;
+}
+
+void ast_print(const Program *program)
+{
+    Node *root = block_node("Program", program->body);
+    printf("%s\n", root->label);
+    draw(root, "");
+}
