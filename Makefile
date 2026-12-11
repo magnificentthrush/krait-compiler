@@ -1,0 +1,53 @@
+# Build with: mingw32-make        (Windows, MinGW + WinFlexBison)
+#             make                (Linux)
+#
+#   mingw32-make test     run the test suite
+#   mingw32-make clean    delete build output
+
+ifeq ($(OS),Windows_NT)
+  SHELL       := cmd.exe
+  .SHELLFLAGS := /c
+  FLEX  ?= win_flex
+  BISON ?= win_bison
+  EXE   := .exe
+  MKDIR  = if not exist build mkdir build
+  RMDIR  = if exist build rmdir /s /q build
+else
+  FLEX  ?= flex
+  BISON ?= bison
+  EXE   :=
+  MKDIR  = mkdir -p build
+  RMDIR  = rm -rf build
+endif
+
+CC     := gcc
+PYTHON ?= python
+CFLAGS := -std=gnu11 -O1 -g -Wall -Wextra -D__USE_MINGW_ANSI_STDIO=1 \
+          -Isrc/common -Isrc/frontend -Isrc/backend -Ibuild
+
+SOURCES := $(wildcard src/*.c src/common/*.c src/frontend/*.c src/backend/*.c)
+HEADERS := $(wildcard src/common/*.h src/frontend/*.h src/backend/*.h)
+OBJECTS := $(patsubst %.c,build/%.o,$(notdir $(SOURCES)))
+
+VPATH := src src/common src/frontend src/backend build
+
+KRAIT := build/krait$(EXE)
+
+all: $(KRAIT)
+
+$(KRAIT): $(OBJECTS)
+	$(CC) $(OBJECTS) -o $@
+
+build/%.o: %.c $(HEADERS) | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build:
+	$(MKDIR)
+
+test: $(KRAIT)
+	$(PYTHON) tests/run_tests.py
+
+clean:
+	$(RMDIR)
+
+.PHONY: all test clean
