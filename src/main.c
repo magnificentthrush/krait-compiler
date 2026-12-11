@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "diag.h"
+#include "lexer.h"
 
 /* Read the whole file, turning \r\n into \n and dropping a UTF-8 byte order
  * mark, so that later phases only ever see one kind of line ending. */
@@ -33,11 +34,18 @@ static const char *read_source(const char *path)
 
 int main(int argc, char **argv)
 {
-    if (argc != 2) {
-        fprintf(stderr, "usage: krait file.py\n");
+    const char *source;
+    int errors;
+
+    if (argc != 3 || strcmp(argv[1], "--tokens") != 0) {
+        fprintf(stderr, "usage: krait --tokens file.py\n");
         return 2;
     }
-    diag_init(argv[1], read_source(argv[1]));
+    source = read_source(argv[2]);
+    diag_init(argv[2], source);
+    lexer_init(source);
+    lexer_dump();
+    errors = diag_error_count();
     diag_flush();
-    return 0;
+    return errors > 0;
 }

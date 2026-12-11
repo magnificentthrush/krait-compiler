@@ -1,0 +1,53 @@
+LINE:COL TOKEN      VALUE
+1:1      NAME       numbers
+1:9      OPERATOR   =
+1:11     DELIMITER  [
+1:12     INT        0
+1:13     DELIMITER  ,
+1:15     INT        7
+1:16     DELIMITER  ,
+1:18     INT        1_000_000
+1:27     DELIMITER  ,
+1:29     INT        0xFF
+1:33     DELIMITER  ,
+1:35     INT        0o17
+1:39     DELIMITER  ,
+1:41     INT        0b1010
+1:47     DELIMITER  ,
+1:49     INT        2147483647
+1:59     DELIMITER  ]
+1:60     NEWLINE    
+2:1      NAME       floats
+2:8      OPERATOR   =
+2:10     DELIMITER  [
+2:11     FLOAT      3.14
+2:15     DELIMITER  ,
+2:17     FLOAT      .5
+2:19     DELIMITER  ,
+2:21     FLOAT      2.
+2:23     DELIMITER  ,
+2:25     FLOAT      1e3
+2:28     DELIMITER  ,
+2:30     FLOAT      1.5E-2
+2:36     DELIMITER  ,
+2:38     FLOAT      1_0.2_5
+2:45     DELIMITER  ]
+2:46     NEWLINE    
+3:1      NAME       plain
+3:7      OPERATOR   =
+3:9      STRING     "single"
+3:18     STRING     "double"
+3:26     NEWLINE    
+4:1      NAME       escapes
+4:9      OPERATOR   =
+4:11     STRING     "tab\t newline\n quote\" slash\\ hexA octalA"
+4:62     NEWLINE    
+5:1      NAME       mixed
+5:7      OPERATOR   =
+5:9      STRING     "say \"hi\""
+5:19     NEWLINE    
+6:1      NAME       long
+6:6      OPERATOR   =
+6:8      STRING     "first line\n  second \"quoted\" line"
+7:26     NEWLINE    
+51 tokens

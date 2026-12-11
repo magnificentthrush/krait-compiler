@@ -1,0 +1,24 @@
+LINE:COL TOKEN      VALUE
+1:1      KEYWORD    if
+1:4      KEYWORD    True
+1:8      DELIMITER  :
+1:9      NEWLINE    
+2:9      INDENT     
+2:9      NAME       x
+2:11     OPERATOR   =
+2:13     INT        1
+2:14     NEWLINE    
+3:5      DEDENT     
+3:5      NAME       y
+3:7      OPERATOR   =
+3:9      INT        2
+3:10     NEWLINE    
+4:1      NAME       z
+4:3      OPERATOR   =
+4:5      INT        3
+4:6      NEWLINE    
+18 tokens
+tests/lexer/bad_indent.py:3:5: error: unindent does not match any outer block
+    3 |     y = 2
+      |     ^
+1 error, 0 warnings

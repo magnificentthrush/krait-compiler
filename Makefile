@@ -27,7 +27,7 @@ CFLAGS := -std=gnu11 -O1 -g -Wall -Wextra -D__USE_MINGW_ANSI_STDIO=1 \
 
 SOURCES := $(wildcard src/*.c src/common/*.c src/frontend/*.c src/backend/*.c)
 HEADERS := $(wildcard src/common/*.h src/frontend/*.h src/backend/*.h)
-OBJECTS := $(patsubst %.c,build/%.o,$(notdir $(SOURCES)))
+OBJECTS := $(patsubst %.c,build/%.o,$(notdir $(SOURCES))) build/parser.tab.o build/lexer.yy.o
 
 VPATH := src src/common src/frontend src/backend build
 
@@ -38,8 +38,15 @@ all: $(KRAIT)
 $(KRAIT): $(OBJECTS)
 	$(CC) $(OBJECTS) -o $@
 
-build/%.o: %.c $(HEADERS) | build
+# The generated parser header defines the tokens, so it has to exist first.
+build/%.o: %.c $(HEADERS) build/parser.tab.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
+
+build/parser.tab.c build/parser.tab.h: src/frontend/parser.y | build
+	$(BISON) -d -Wall -o build/parser.tab.c src/frontend/parser.y
+
+build/lexer.yy.c: src/frontend/lexer.l | build
+	$(FLEX) -o build/lexer.yy.c src/frontend/lexer.l
 
 build:
 	$(MKDIR)

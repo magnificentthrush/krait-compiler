@@ -1,0 +1,80 @@
+LINE:COL TOKEN      VALUE
+3:1      KEYWORD    def
+3:5      NAME       fact
+3:9      DELIMITER  (
+3:10     NAME       n
+3:11     DELIMITER  :
+3:13     NAME       int
+3:16     DELIMITER  )
+3:18     DELIMITER  ->
+3:21     NAME       int
+3:24     DELIMITER  :
+3:25     NEWLINE    
+4:5      INDENT     
+4:5      STRING     "doc\n    string"
+5:14     NEWLINE    
+6:5      KEYWORD    if
+6:8      NAME       n
+6:10     OPERATOR   <=
+6:13     INT        1
+6:14     DELIMITER  :
+6:15     NEWLINE    
+9:9      INDENT     
+9:9      KEYWORD    return
+9:16     INT        1
+9:17     NEWLINE    
+10:5     DEDENT     
+10:5     KEYWORD    return
+10:12    NAME       n
+10:14    OPERATOR   *
+11:9     NAME       fact
+11:13    DELIMITER  (
+11:14    NAME       n
+11:16    OPERATOR   -
+11:18    INT        1
+11:19    DELIMITER  )
+11:20    NEWLINE    
+13:1     DEDENT     
+13:1     NAME       xs
+13:4     OPERATOR   =
+13:6     DELIMITER  [
+13:7     INT        1
+13:8     DELIMITER  ,
+13:10    INT        0xFF
+13:14    DELIMITER  ,
+14:7     INT        1_000
+14:12    DELIMITER  ,
+14:14    FLOAT      .5e3
+14:18    DELIMITER  ]
+14:19    NEWLINE    
+15:1     NAME       s
+15:3     OPERATOR   =
+15:5     STRING     "a\tb"
+15:12    STRING     "cA"
+15:19    NEWLINE    
+16:1     KEYWORD    if
+16:4     NAME       xs
+16:6     DELIMITER  [
+16:7     INT        0
+16:8     DELIMITER  ]
+16:9     DELIMITER  :
+16:11    NAME       x
+16:13    OPERATOR   =
+16:15    OPERATOR   -
+16:16    INT        1
+16:17    NEWLINE    
+17:1     KEYWORD    while
+17:7     KEYWORD    True
+17:11    DELIMITER  :
+17:12    NEWLINE    
+18:5     INDENT     
+18:5     KEYWORD    while
+18:11    INT        1
+18:12    DELIMITER  :
+18:13    NEWLINE    
+19:9     INDENT     
+19:9     KEYWORD    pass
+19:13    NEWLINE    
+20:1     DEDENT     
+20:1     DEDENT     
+78 tokens

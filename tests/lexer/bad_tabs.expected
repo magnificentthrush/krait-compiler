@@ -1,0 +1,20 @@
+LINE:COL TOKEN      VALUE
+1:1      KEYWORD    if
+1:4      KEYWORD    True
+1:8      DELIMITER  :
+1:9      NEWLINE    
+2:9      INDENT     
+2:9      NAME       x
+2:11     OPERATOR   =
+2:13     INT        1
+2:14     NEWLINE    
+3:2      NAME       y
+3:4      OPERATOR   =
+3:6      INT        2
+3:7      NEWLINE    
+4:1      DEDENT     
+14 tokens
+tests/lexer/bad_tabs.py:3:2: error: indentation mixes tabs and spaces
+    3 |  y = 2
+      |  ^
+1 error, 0 warnings
