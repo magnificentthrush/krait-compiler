@@ -18,6 +18,7 @@ KRAIT = os.path.join(ROOT, "build", "krait.exe" if os.name == "nt" else "krait")
 PHASES = {
     "lexer": ["--tokens"],
     "parser": ["--ast"],
+    "symbols": ["--symbols"],
 }
 
 

@@ -6,6 +6,8 @@
 #include "ast.h"
 #include "diag.h"
 #include "lexer.h"
+#include "sema.h"
+#include "symtab.h"
 
 /* Read the whole file, turning \r\n into \n and dropping a UTF-8 byte order
  * mark, so that later phases only ever see one kind of line ending. */
@@ -39,7 +41,7 @@ int main(int argc, char **argv)
     int errors;
 
     if (argc != 3) {
-        fprintf(stderr, "usage: krait --tokens|--ast file.py\n");
+        fprintf(stderr, "usage: krait --tokens|--ast|--symbols file.py\n");
         return 2;
     }
     source = read_source(argv[2]);
@@ -49,8 +51,15 @@ int main(int argc, char **argv)
         lexer_dump();
     } else {
         Program *program = parse(source);
-        if (diag_error_count() == 0)
-            ast_print(program);
+        bool symbols = strcmp(argv[1], "--symbols") == 0;
+        if (symbols && diag_error_count() == 0)
+            analyze(program);
+        if (diag_error_count() == 0) {
+            if (symbols)
+                symbols_print(program);
+            else
+                ast_print(program);
+        }
     }
     errors = diag_error_count();
     diag_flush();

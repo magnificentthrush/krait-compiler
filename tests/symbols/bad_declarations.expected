@@ -1,0 +1,61 @@
+tests/symbols/bad_declarations.py:1:1: error: only 'from dataclasses import dataclass' can be imported
+    1 | import math
+      | ^
+tests/symbols/bad_declarations.py:4:7: error: add 'from dataclasses import dataclass' before this class
+    4 | class Point:
+      |       ^
+tests/symbols/bad_declarations.py:6:5: error: field 'y' needs a default, because the field before it has one
+    6 |     y: int
+      |     ^
+tests/symbols/bad_declarations.py:7:5: error: 'x' is already defined in class 'Point' on line 5
+    7 |     x: float
+      |     ^
+tests/symbols/bad_declarations.py:10:5: error: field 'sides' needs a type, for example 'sides: int = 0'
+   10 |     sides = 4
+      |     ^
+tests/symbols/bad_declarations.py:11:11: error: unknown type 'string'
+   11 |     name: string
+      |           ^
+tests/symbols/bad_declarations.py:12:17: error: field 'size' is int, but its default is str
+   12 |     size: int = "big"
+      |                 ^
+tests/symbols/bad_declarations.py:13:20: error: the default of field 'total' must be a constant
+   13 |     total: int = 1 + 2
+      |                    ^
+tests/symbols/bad_declarations.py:15:9: error: method 'area' needs 'self' as its first parameter
+   15 |     def area():
+      |         ^
+tests/symbols/bad_declarations.py:18:14: error: the first parameter of a method must be 'self' without a type
+   18 |     def grow(this, by):
+      |              ^
+tests/symbols/bad_declarations.py:18:20: error: parameter 'by' needs a type, for example 'by: int'
+   18 |     def grow(this, by):
+      |                    ^
+tests/symbols/bad_declarations.py:21:9: error: special method '__add__' is not supported
+   21 |     def __add__(self, other: Shape) -> Shape:
+      |         ^
+tests/symbols/bad_declarations.py:24:27: error: __init__ cannot return a value
+   24 |     def __init__(self) -> int:
+      |                           ^
+tests/symbols/bad_declarations.py:27:5: error: a class body can only contain fields and methods
+   27 |     if True:
+      |     ^
+tests/symbols/bad_declarations.py:30:15: error: parameter 'a' is repeated
+   30 | def f(a: int, a: int, b: list, c: int[int], d: None) -> list[Shape]:
+      |               ^
+tests/symbols/bad_declarations.py:30:26: error: a list needs an element type, for example list[int]
+   30 | def f(a: int, a: int, b: list, c: int[int], d: None) -> list[Shape]:
+      |                          ^
+tests/symbols/bad_declarations.py:30:35: error: 'int' does not take an element type
+   30 | def f(a: int, a: int, b: list, c: int[int], d: None) -> list[Shape]:
+      |                                   ^
+tests/symbols/bad_declarations.py:30:48: error: None can only be used as a return type
+   30 | def f(a: int, a: int, b: list, c: int[int], d: None) -> list[Shape]:
+      |                                                ^
+tests/symbols/bad_declarations.py:33:5: error: 'f' is already defined on line 30
+   33 | def f() -> None:
+      |     ^
+tests/symbols/bad_declarations.py:36:7: error: 'list' is a built-in type
+   36 | class list:
+      |       ^
+20 errors, 0 warnings

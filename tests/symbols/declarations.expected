@@ -1,0 +1,34 @@
+Global scope: 0 bytes of variables
+  NAME           KIND      TYPE                                    SIZE  OFFSET  LINE
+  Point          class     struct                                     -       -     4
+  Node           class     class                                      -       -     8
+  area           function  (float, float, str) -> float               -       -    15
+  walk           function  (list[Node], Point) -> list[list[int]]     -       -    18
+
+Struct Point: 12 bytes per object
+  NAME           KIND      TYPE   SIZE  OFFSET  LINE
+  x              field     int       4       0     5
+  y              field     float     8       4     6
+
+Class Node: 8 bytes per object
+  NAME           KIND      TYPE                 SIZE  OFFSET  LINE
+  value          field     int                     4       0     9
+  next           field     Node                    4       4    10
+  set            method    (Node, int) -> None     -       -    12
+
+Method Node.set: 8 bytes of parameters, 0 bytes of locals
+  NAME           KIND      TYPE  SIZE  OFFSET  LINE
+  self           param     Node     4       0    12
+  value          param     int      4       4    12
+
+Function area: 20 bytes of parameters, 0 bytes of locals
+  NAME           KIND      TYPE   SIZE  OFFSET  LINE
+  w              param     float     8       0    15
+  h              param     float     8       8    15
+  label          param     str       4      16    15
+
+Function walk: 8 bytes of parameters, 0 bytes of locals
+  NAME           KIND      TYPE        SIZE  OFFSET  LINE
+  nodes          param     list[Node]     4       0    18
+  p              param     Point          4       4    18
+
