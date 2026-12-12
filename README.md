@@ -66,3 +66,4 @@ build\krait.exe --help
 | [docs/PLAN.md](docs/PLAN.md) | Architecture, work split, order of work |
 | [docs/LANGUAGE.md](docs/LANGUAGE.md) | The language Krait accepts |
 | [docs/AST.md](docs/AST.md) | What the back end can rely on |
+| [docs/report/front-end.md](docs/report/front-end.md) | Report: front-end sections |
