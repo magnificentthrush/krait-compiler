@@ -17,18 +17,20 @@ It is written in C with Flex and Bison.
      v
  Semantic analysis        symbol tables, types, checked tree      <- front end: Yawar
  ------------------------------------------------------------------------------------
- Intermediate code        three-address code                      <- back end: Muaz
+ Intermediate code        three-address code
      |
      v
- Optimizer                smaller three-address code
-     |
-     v
- Code generation          x86 assembly, then gcc makes the .exe
+ Optimizer                smaller three-address code              <- back end: Muaz
+ ------------------------------------------------------------------------------------
+ Code generation          x86 assembly, then gcc makes the .exe   <- back end: Bilal
 ```
 
-The two halves meet at one place: the **checked syntax tree**. It is described in
-`docs/AST.md`, and the back end starts from `src/backend/backend.c`. Neither
-of us has to edit the other's folder.
+The parts meet at two places:
+
+- **Yawar to Muaz:** the checked syntax tree, described in `docs/AST.md`. The back end
+  starts from `src/backend/backend.c`.
+- **Muaz to Bilal:** the three-address code. Both agree on its format first, and Muaz
+  pushes it as `src/backend/tac.h`.
 
 ## Work split
 
@@ -44,23 +46,27 @@ of us has to edit the other's folder.
 | 8 | Intermediate code: expressions and control flow | Muaz | Intermediate 15% |
 | 9 | Intermediate code: functions, lists and classes | Muaz | (with #8) |
 | 10 | Code optimization | Muaz | Optimization 10% |
-| 11 | Machine code: x86 assembly generation | Muaz | Machine code 15% |
-| 12 | Runtime library and linking to .exe | Muaz | (with #11) |
-| 13 | Back-end tests against real Python | Muaz | |
-| 14 | Report: back-end sections | Muaz | Report |
-| 15 | Integration, final report and demo | Both | |
+| 11 | Machine code: x86 assembly generation | Bilal | Machine code 15% |
+| 12 | Runtime library and linking to .exe | Bilal | (with #11) |
+| 13 | Back-end tests against real Python | Bilal | |
+| 14 | Report: intermediate code and optimization sections | Muaz | Report |
+| 15 | Integration, final report and demo | Everyone | |
+| 16 | Report: machine code section | Bilal | Report |
 
-Group members: Yawar Kamal (2023763) and Muaz Nadeem (2023322). The front end
-carries 35% of the marks plus the interface; the back end carries 40%.
+| Member | Registration | Marks for the code |
+|--------|--------------|--------------------|
+| Yawar Kamal | 2023763 | 35%, plus the interface |
+| Muaz Nadeem | 2023322 | 25% |
+| Muhammad Bilal | to be added | 15%, plus the runtime library and the tests |
 
-Issues 1 to 7 are finished. [HANDOFF.md](HANDOFF.md) describes what is left for Muaz.
+Issues 1 to 7 are finished. [HANDOFF.md](HANDOFF.md) describes what is left for Muaz and Bilal.
 
 ## Order of work
 
 1. **M1 Front end** (issues 1 to 6). Nothing here waits for the back end.
-2. **M2 Back end** (issues 8 to 13). Start with #8. #10 and #11 can then run in
-   parallel, because both only read three-address code.
-3. **M3 Report and demo** (issues 7, 14 and 15).
+2. **M2 Back end** (issues 8 to 13). Muaz and Bilal agree on `tac.h` first. Then Muaz does
+   #8, #9 and #10 while Bilal does #12, #11 and #13.
+3. **M3 Report and demo** (issues 7, 14, 15 and 16).
 
 ## Design decisions
 

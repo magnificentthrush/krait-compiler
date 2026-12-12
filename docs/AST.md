@@ -1,6 +1,7 @@
 # The checked syntax tree
 
-This is the contract between the front end (Yawar) and the back end (Muaz).
+This is the contract between the front end (Yawar) and the back end (Muaz and
+Bilal).
 After `analyze()` finishes without errors, the back end receives a `Program *`
 and can rely on everything below. The structures are in
 [`src/frontend/ast.h`](../src/frontend/ast.h).

@@ -1,7 +1,8 @@
 # Krait: front-end report
 
 CS424 Compiler Construction, term project. This part covers report items 1, 2,
-3, 4 and 8, plus semantic analysis. Items 5, 6 and 7 are in the back-end report.
+3, 4 and 8, plus semantic analysis. Items 5 and 6 are in the report by
+Muaz, and item 7 is in the report by Bilal.
 
 All output below was produced by the compiler. The programs are in
 [`samples`](samples).
@@ -11,7 +12,8 @@ All output below was produced by the compiler. The programs are in
 | Name | Registration | Work |
 |------|--------------|------|
 | Yawar Kamal | 2023763 | Lexer, parser, semantic analysis, interface |
-| Muaz Nadeem | 2023322 | Intermediate code, optimization, machine code |
+| Muaz Nadeem | 2023322 | Intermediate code, optimization |
+| Muhammad Bilal | to be added | Machine code, runtime library, back-end tests |
 
 ## 2. Compiler name
 

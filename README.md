@@ -63,7 +63,7 @@ build\krait.exe --help
 
 | File | Content |
 |------|---------|
-| [docs/HANDOFF.md](docs/HANDOFF.md) | For Muaz: what is finished and what is left to do |
+| [docs/HANDOFF.md](docs/HANDOFF.md) | For Muaz and Bilal: what is finished, who does what, and how to start |
 | [docs/PLAN.md](docs/PLAN.md) | Architecture, work split, order of work |
 | [docs/LANGUAGE.md](docs/LANGUAGE.md) | The language Krait accepts |
 | [docs/AST.md](docs/AST.md) | What the back end can rely on |

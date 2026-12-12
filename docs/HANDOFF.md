@@ -1,14 +1,14 @@
-# Handoff: from Yawar to Muaz
+# Handoff: the back end, for Muaz and Bilal
 
 The front end is finished. The back end has not been started: there is no
 three-address code, optimizer, x86 generator or runtime library in this
-repository. This page says where the work stopped and what is left to do.
+repository. This page says where the work stopped, who does what, and how to start.
 
 ## Where Yawar stopped
 
 ```
-program.py -> lexer -> parser -> semantic analysis -> | -> three-address code -> optimizer -> x86 -> program.exe
-              done     done      done                 |    Muaz starts here
+program.py -> lexer -> parser -> semantic analysis -> three-address code -> optimizer -> x86 -> program.exe
+              \________ Yawar: done _____________/    \_________ Muaz __________/    \____ Bilal ____/
 ```
 
 | Done | Issue | Where |
@@ -28,42 +28,69 @@ int backend_run(const Program *program, const BackendOptions *options);
 ```
 
 It is in `src/backend/backend.c`. Today it only prints "code generation is not
-finished yet". **Your work starts by replacing its body.**
+finished yet". **The back end starts by replacing its body.**
 
-## What is left for you
+## Who does what
 
-| Step | Issue | Result | Rubric |
-|------|-------|--------|--------|
-| 1 | [#8](https://github.com/magnificentthrush/krait-compiler/issues/8) | Three-address code for expressions and control flow | Intermediate 15% |
-| 2 | [#9](https://github.com/magnificentthrush/krait-compiler/issues/9) | Three-address code for functions, strings, lists and classes | (same 15%) |
-| 3 | [#10](https://github.com/magnificentthrush/krait-compiler/issues/10) | Optimizer | Optimization 10% |
-| 4 | [#11](https://github.com/magnificentthrush/krait-compiler/issues/11) | x86 assembly | Machine code 15% |
-| 5 | [#12](https://github.com/magnificentthrush/krait-compiler/issues/12) | Runtime library and the `.exe` | (same 15%) |
-| 6 | [#13](https://github.com/magnificentthrush/krait-compiler/issues/13) | Tests against real Python | |
-| 7 | [#14](https://github.com/magnificentthrush/krait-compiler/issues/14) | Report items 5, 6 and 7 | Report |
-| Together | [#15](https://github.com/magnificentthrush/krait-compiler/issues/15) | Final report and demo | |
+| Person | Issues, in order | Work | Rubric |
+|--------|------------------|------|--------|
+| **Muaz** | [#8](https://github.com/magnificentthrush/krait-compiler/issues/8), [#9](https://github.com/magnificentthrush/krait-compiler/issues/9), [#10](https://github.com/magnificentthrush/krait-compiler/issues/10), [#14](https://github.com/magnificentthrush/krait-compiler/issues/14) | Three-address code, optimizer, report items 5 and 6 | Intermediate 15%, Optimization 10% |
+| **Bilal** | [#12](https://github.com/magnificentthrush/krait-compiler/issues/12), [#11](https://github.com/magnificentthrush/krait-compiler/issues/11), [#13](https://github.com/magnificentthrush/krait-compiler/issues/13), [#16](https://github.com/magnificentthrush/krait-compiler/issues/16) | Runtime library, x86 and `.exe`, tests against Python, report item 7 | Machine code 15% |
+| **Everyone** | [#15](https://github.com/magnificentthrush/krait-compiler/issues/15) | Final report and demo | |
 
-Each issue has its own task list. Steps 3 and 4 both only read three-address
-code, so you can do them in either order.
+Muaz's part carries more marks. Bilal's part has the runtime library, which is a
+lot of code, and the tests for the whole compiler.
 
-## Before you start
+## How the two parts meet
+
+Muaz produces three-address code and Bilal reads it. So the first thing to do,
+together, is to **agree on the instruction format**. Muaz then pushes it as
+`src/backend/tac.h` before writing anything else. Include:
+
+- the list of instructions, and what each one means
+- how variables, temporaries, constants and labels are written
+- how a function call passes its arguments and returns its result
+- which runtime functions are called, for example to print or to make a list
+
+After that neither of you has to wait:
+
+| | Muaz | Bilal |
+|-|------|-------|
+| Until `tac.h` is agreed | Design the format | Runtime library (#12), which needs nothing from Muaz |
+| After that | Generate the code (#8, #9) | Turn each instruction into x86 (#11), starting with the ones Muaz has finished |
+| Then | Optimizer (#10) | Linking and `--run` (#12), tests (#13) |
+
+The optimizer reads and writes the same format, so Bilal's code works with or without it.
+
+### Whose file is it?
+
+| Files | Owner |
+|-------|-------|
+| `tac.h` | Muaz, but tell Bilal before changing it |
+| Other three-address code and optimizer files in `src/backend` | Muaz |
+| x86 and linking files in `src/backend`, and the `runtime` folder | Bilal |
+| `backend.c`, the `flags` table in `src/main.c`, `PHASES` in `tests/run_tests.py` | Shared: keep changes small, and pull before you edit |
+
+Keep `backend_run()` short. It should only call functions from your own files.
+
+## Before you start (both)
 
 1. Install MinGW gcc, Python 3 and WinFlexBison (`winget install WinFlexBison.win_flex_bison`).
 2. Build with `mingw32-make`, then run `mingw32-make test`. All 34 checks should pass.
-3. Read [LANGUAGE.md](LANGUAGE.md), then [AST.md](AST.md). AST.md is the important one: it
-   lists everything you can rely on, such as both sides of `+` always having the same type.
-4. Look at what you will receive for a real program:
+3. Read [LANGUAGE.md](LANGUAGE.md), then [AST.md](AST.md). Muaz needs all of AST.md. Bilal needs
+   mostly the parts on types, storage, creating an object, and Python rules.
+4. Look at what the front end gives you for a real program:
 
 ```
 build\krait.exe --typed-ast examples\functions.py
 build\krait.exe --symbols examples\functions.py
 ```
 
-## Step by step
+## Muaz: step by step
 
 ### Step 1: three-address code, basics (#8)
 
-- Decide your instruction format first. Everything after this step depends on it.
+- Agree on the format with Bilal and push `tac.h`.
 - Write a function that walks one `Expr` and one that walks one `Stmt`, with a `switch` on
   `kind`. The printer in `src/frontend/ast.c` visits every kind of node, so use it as a map.
 - Start with programs that have only assignments, `if` and loops. Every file in `examples/` uses
@@ -81,32 +108,50 @@ Try the examples in this order, because each one needs more than the one before:
 | `lists.py` | lists, indexing, `append`, `pop`, looping over a list |
 | `classes.py` | objects, fields, methods, `None` |
 
+Tell Bilal when each example works, so the x86 code can follow in the same order.
+
 ### Step 3: optimizer (#10)
 
 - Read your three-address code and write better three-address code.
 - Add one optimization at a time, each with a before and after test.
-- Add a `--no-opt` option, so that step 6 can compare both. It needs a field in
-  `BackendOptions` and one line in the `flags` table of `src/main.c`.
+- Add a `--no-opt` option, which Bilal's tests need. It takes a field in `BackendOptions` and one
+  line in the `flags` table of `src/main.c`.
 
-### Step 4: x86 assembly (#11)
+### Step 4: report items 5 and 6 (#14)
 
+Write `docs/report/intermediate-code.md`, using `docs/report/front-end.md` as the model.
+
+## Bilal: step by step
+
+### Step 1: runtime library (#12, first part)
+
+- Write the helper functions that compiled programs call, in C: printing, strings, lists, memory
+  for objects, and Python's rules for `//`, `%` and `**`.
+- Put them in a new folder such as `runtime/`, not in `src/`. Everything in `src/` is linked into
+  the compiler itself.
+- Test them with a small C program of your own. You do not need the compiler for this.
+
+### Step 2: x86 assembly (#11)
+
+- Start when `tac.h` is pushed. Until Muaz's generator is ready, build a few instructions by hand
+  in C and translate those.
 - Symbols already have `size` and `offset`. With a normal stack frame, a parameter is at
   `8 + offset(%ebp)`.
 - Check each output with `gcc -c file.s` before you go on.
+- `--asm` already sets `options->show_asm`.
 
-### Step 5: runtime library and .exe (#12)
+### Step 3: the .exe (#12, second part)
 
-- Write the helper functions that compiled programs call, in C.
-- Put them in a new folder such as `runtime/`, not in `src/`. Everything in `src/` is linked into
-  the compiler itself.
-- Finish `-o` and `--run`. They already set `options->output` and `options->run`.
+Finish `-o` and `--run`: save the assembly, then let gcc assemble it and link it with your library.
+The flags already set `options->output` and `options->run`.
 
-### Step 6: tests (#13) and step 7: report (#14)
+### Step 4: tests against Python (#13)
 
-- To test a phase, add a folder such as `tests/tac` and one line in `PHASES` in
-  `tests/run_tests.py`. `python tests/run_tests.py --update` saves the expected output; read it
-  before you commit it.
-- Use `docs/report/front-end.md` as the model for `docs/report/back-end.md`.
+Compile each example, run it, and compare its output with real Python, with and without `--no-opt`.
+
+### Step 5: report item 7 (#16)
+
+Write `docs/report/machine-code.md`, using `docs/report/front-end.md` as the model.
 
 ## Things that will save you time
 
@@ -117,6 +162,9 @@ Try the examples in this order, because each one needs more than the one before:
   show your output as soon as the flags work.
 - **Python rules matter.** `-7 // 2` is `-4`, and `for` over a `range` keeps its own counter. The
   full list is at the end of [AST.md](AST.md).
+- **To test a phase,** add a folder such as `tests/tac` and one line in `PHASES` in
+  `tests/run_tests.py`. `python tests/run_tests.py --update` saves the expected output; read it
+  before you commit it.
 - `src/common/util.h` has a growable list, a string builder and `format()`, which you can use.
 
 ## Working together
@@ -126,10 +174,18 @@ Try the examples in this order, because each one needs more than the one before:
 - You should not need to change `src/frontend`. If something there is wrong or missing, open an
   issue for Yawar.
 
-## You are finished when
+## The back end is finished when
 
-- [ ] Every program in `examples/` compiles to an `.exe` and prints the same as Python
-- [ ] `--tac`, `--tac-opt` and `--asm` work for every example
-- [ ] The tests pass with and without the optimizer
-- [ ] `docs/report/back-end.md` covers report items 5, 6 and 7
-- [ ] Issues 8 to 14 are closed
+**Muaz**
+
+- [ ] `--tac` and `--tac-opt` work for every example
+- [ ] `docs/report/intermediate-code.md` covers report items 5 and 6
+- [ ] Issues 8, 9, 10 and 14 are closed
+
+**Bilal**
+
+- [ ] `--asm` works for every example
+- [ ] Every program in `examples/` compiles to an `.exe` and prints the same as Python, with and
+      without the optimizer
+- [ ] `docs/report/machine-code.md` covers report item 7
+- [ ] Issues 11, 12, 13 and 16 are closed
