@@ -1,0 +1,82 @@
+tests/semantic/bad_classes.py:13:14: error: cannot tell the type of field 'step', write 'self.step: <type> = ...'
+   13 |         self.step = LIMIT
+      |              ^
+tests/semantic/bad_classes.py:14:14: error: cannot tell the type of field 'items', write 'self.items: <type> = ...'
+   14 |         self.items = []
+      |              ^
+tests/semantic/bad_classes.py:15:14: error: 'value' is already defined in class 'Counter' on line 12
+   15 |         self.value: str = "x"
+      |              ^
+tests/semantic/bad_classes.py:15:27: error: field 'value' must be int, not str
+   15 |         self.value: str = "x"
+      |                           ^
+tests/semantic/bad_classes.py:19:14: error: class 'Counter' has no field 'missing'
+   19 |         self.missing = 1
+      |              ^
+tests/semantic/bad_classes.py:20:14: error: the type of a field can only be written in __init__ or in the class body
+   20 |         self.value: int = 3
+      |              ^
+tests/semantic/bad_classes.py:28:5: error: 'Point' takes 1 to 2 arguments, but 0 given
+   28 | p = Point()
+      |     ^
+tests/semantic/bad_classes.py:29:5: error: 'Point' takes 1 to 2 arguments, but 3 given
+   29 | p = Point(1, 2, 3)
+      |     ^
+tests/semantic/bad_classes.py:30:11: error: field 'x' must be int, not str
+   30 | p = Point("1")
+      |           ^
+tests/semantic/bad_classes.py:31:3: error: class 'Point' has no field 'z'
+   31 | p.z = 1
+      |   ^
+tests/semantic/bad_classes.py:32:7: error: field 'x' must be int, not str
+   32 | p.x = "a"
+      |       ^
+tests/semantic/bad_classes.py:33:3: error: Point has no method 'move'
+   33 | p.move()
+      |   ^
+tests/semantic/bad_classes.py:34:7: error: print cannot show Point, only int, float, bool and str
+   34 | print(p)
+      |       ^
+tests/semantic/bad_classes.py:35:5: error: 'Counter' takes 1 argument, but 0 given
+   35 | c = Counter()
+      |     ^
+tests/semantic/bad_classes.py:37:5: error: 'c' must be Counter, not Point
+   37 | c = p
+      |     ^
+tests/semantic/bad_classes.py:38:7: error: argument 'n' of 'add' must be int, not str
+   38 | c.add("x")
+      |       ^
+tests/semantic/bad_classes.py:39:9: error: 'add' is a method, use it as 'add(...)'
+   39 | print(c.add)
+      |         ^
+tests/semantic/bad_classes.py:40:3: error: Counter has no method 'value'
+   40 | c.value()
+      |   ^
+tests/semantic/bad_classes.py:41:7: error: 'Counter' is a class, use it as 'Counter(...)'
+   41 | print(Counter)
+      |       ^
+tests/semantic/bad_classes.py:42:1: error: 'Empty' takes 0 arguments, but 1 given
+   42 | Empty(1)
+      | ^
+tests/semantic/bad_classes.py:43:9: error: cannot compare Point with Point using '==', use 'is' for objects and None
+   43 | print(p == p)
+      |         ^
+tests/semantic/bad_classes.py:44:9: error: cannot compare Counter with Point using 'is', 'is' is only for objects of one class and None
+   44 | print(c is p)
+      |         ^
+tests/semantic/bad_classes.py:45:9: error: cannot compare Point with int using 'is', 'is' is only for objects of one class and None
+   45 | print(p is 1)
+      |         ^
+tests/semantic/bad_classes.py:46:9: error: cannot compare Point with None using '==', use 'is' for objects and None
+   46 | print(p == None)
+      |         ^
+tests/semantic/bad_classes.py:48:13: error: int has no field 'x'
+   48 | print(count.x)
+      |             ^
+tests/semantic/bad_classes.py:49:3: error: the type of a field can only be written in __init__ or in the class body
+   49 | p.x: int = 4
+      |   ^
+tests/semantic/bad_classes.py:50:3: error: cannot use '+' with Point and Point
+   50 | p + p
+      |   ^
+27 errors, 0 warnings

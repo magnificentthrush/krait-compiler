@@ -1,0 +1,106 @@
+tests/semantic/bad_calls.py:9:1: error: 'add' takes 2 arguments, but 1 given
+    9 | add(1)
+      | ^
+tests/semantic/bad_calls.py:10:1: error: 'add' takes 2 arguments, but 3 given
+   10 | add(1, 2, 3)
+      | ^
+tests/semantic/bad_calls.py:11:5: error: argument 'a' of 'add' must be int, not str
+   11 | add("1", 2)
+      |     ^
+tests/semantic/bad_calls.py:12:1: error: 'add' takes 2 arguments, but 1 given
+   12 | add(1, b=2)
+      | ^
+tests/semantic/bad_calls.py:12:8: error: keyword arguments only work with print
+   12 | add(1, b=2)
+      |        ^
+tests/semantic/bad_calls.py:13:5: error: this call does not return a value
+   13 | x = hello()
+      |     ^
+tests/semantic/bad_calls.py:15:1: error: 'count' is a variable, not a function
+   15 | count()
+      | ^
+tests/semantic/bad_calls.py:16:1: error: this cannot be called
+   16 | add(1, 2)()
+      | ^
+tests/semantic/bad_calls.py:17:5: error: len needs a list or a str, not int
+   17 | len(5)
+      |     ^
+tests/semantic/bad_calls.py:18:1: error: 'len' takes 1 argument, but 0 given
+   18 | len()
+      | ^
+tests/semantic/bad_calls.py:19:5: error: cannot convert list[int] to int
+   19 | int([1])
+      |     ^
+tests/semantic/bad_calls.py:20:5: error: this call does not return a value
+   20 | str(hello())
+      |     ^
+tests/semantic/bad_calls.py:21:5: error: abs needs numbers, not str
+   21 | abs("x")
+      |     ^
+tests/semantic/bad_calls.py:22:1: error: 'min' takes 2 arguments, but 1 given
+   22 | min(1)
+      | ^
+tests/semantic/bad_calls.py:23:8: error: max needs numbers, not str
+   23 | max(1, "2")
+      |        ^
+tests/semantic/bad_calls.py:24:7: error: the prompt must be str, not int
+   24 | input(5)
+      |       ^
+tests/semantic/bad_calls.py:25:7: error: print cannot show list[int], only int, float, bool and str
+   25 | print([1, 2])
+      |       ^
+tests/semantic/bad_calls.py:26:12: error: print has no option 'color'
+   26 | print("a", color="red")
+      |            ^
+tests/semantic/bad_calls.py:27:16: error: 'sep' must be str, not int
+   27 | print("a", sep=1)
+      |                ^
+tests/semantic/bad_calls.py:28:20: error: 'end' is given twice
+   28 | print("a", end="", end="\n")
+      |                    ^
+tests/semantic/bad_calls.py:29:1: error: range can only be used in 'for x in range(...)'
+   29 | range(3)
+      | ^
+tests/semantic/bad_calls.py:30:22: error: the step of a range cannot be zero
+   30 | for i in range(1, 2, 0):
+      |                      ^
+tests/semantic/bad_calls.py:32:10: error: 'range' takes 1 to 3 arguments, but 0 given
+   32 | for i in range():
+      |          ^
+tests/semantic/bad_calls.py:34:16: error: a range value must be int, not float
+   34 | for i in range(2.5):
+      |                ^
+tests/semantic/bad_calls.py:36:10: error: cannot loop over int, only over a list or range(...)
+   36 | for i in 5:
+      |          ^
+tests/semantic/bad_calls.py:38:5: error: 'count' is int, but this loop gives it str
+   38 | for count in ["a", "b"]:
+      |     ^
+tests/semantic/bad_calls.py:40:5: error: 'add' is already a function, defined on line 1
+   40 | for add in range(3):
+      |     ^
+tests/semantic/bad_calls.py:43:14: error: the value to append must be int, not str
+   43 | items.append("x")
+      |              ^
+tests/semantic/bad_calls.py:44:1: error: 'append' takes 1 argument, but 0 given
+   44 | items.append()
+      | ^
+tests/semantic/bad_calls.py:45:7: error: a list has no method 'sort', only append and pop
+   45 | items.sort()
+      |       ^
+tests/semantic/bad_calls.py:46:1: error: 'pop' takes 0 arguments, but 1 given
+   46 | items.pop(0)
+      | ^
+tests/semantic/bad_calls.py:48:6: error: str has no method 'upper'
+   48 | word.upper()
+      |      ^
+tests/semantic/bad_calls.py:49:1: error: 'add' is a function, use it as 'add(...)'
+   49 | add
+      | ^
+tests/semantic/bad_calls.py:50:1: error: 'unknown' is not defined
+   50 | unknown(1, missing)
+      | ^
+tests/semantic/bad_calls.py:50:12: error: 'missing' is not defined
+   50 | unknown(1, missing)
+      |            ^
+35 errors, 0 warnings

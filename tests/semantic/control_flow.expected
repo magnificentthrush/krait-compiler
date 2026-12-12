@@ -1,0 +1,124 @@
+Program
+|-- Assign
+|   |-- Name limit : int
+|   `-- Int 3 : int
+|-- Function sign(n: int) -> str
+|   |-- Expression
+|   |   `-- Str "Every branch returns." : str
+|   `-- If
+|       |-- Compare < : bool
+|       |   |-- Name n : int
+|       |   `-- Int 0 : int
+|       |-- Then
+|       |   `-- Return
+|       |       `-- Str "negative" : str
+|       `-- Else
+|           `-- If
+|               |-- Compare == : bool
+|               |   |-- Name n : int
+|               |   `-- Int 0 : int
+|               |-- Then
+|               |   `-- Return
+|               |       `-- Str "zero" : str
+|               `-- Else
+|                   `-- Return
+|                       `-- Str "positive" : str
+|-- Function first_square_above(n: int) -> int
+|   |-- Assign
+|   |   |-- Name i : int
+|   |   `-- Int 0 : int
+|   `-- While
+|       |-- Bool True : bool
+|       `-- Body
+|           |-- If
+|           |   |-- Compare > : bool
+|           |   |   |-- Binary * : int
+|           |   |   |   |-- Name i : int
+|           |   |   |   `-- Name i : int
+|           |   |   `-- Name n : int
+|           |   `-- Then
+|           |       `-- Return
+|           |           `-- Binary * : int
+|           |               |-- Name i : int
+|           |               `-- Name i : int
+|           |-- For range
+|           |   |-- Name skip : int
+|           |   |-- Start
+|           |   |   `-- Int 0 : int
+|           |   |-- Stop
+|           |   |   `-- Int 3 : int
+|           |   |-- Step
+|           |   |   `-- Int 1 : int
+|           |   `-- Body
+|           |       `-- Break
+|           `-- Update +=
+|               |-- Name i : int
+|               `-- Int 1 : int
+|-- Function is_even(n: int) -> bool
+|   |-- If
+|   |   |-- Compare == : bool
+|   |   |   |-- Name n : int
+|   |   |   `-- Int 0 : int
+|   |   `-- Then
+|   |       `-- Return
+|   |           `-- Bool True : bool
+|   `-- Return
+|       `-- Call is_odd : bool
+|           `-- Binary - : int
+|               |-- Name n : int
+|               `-- Int 1 : int
+|-- Function is_odd(n: int) -> bool
+|   |-- If
+|   |   |-- Compare == : bool
+|   |   |   |-- Name n : int
+|   |   |   `-- Int 0 : int
+|   |   `-- Then
+|   |       `-- Return
+|   |           `-- Bool False : bool
+|   `-- Return
+|       `-- Call is_even : bool
+|           `-- Binary - : int
+|               |-- Name n : int
+|               `-- Int 1 : int
+|-- Function raise_limit() -> None
+|   |-- Global limit
+|   `-- Update +=
+|       |-- Name limit : int
+|       `-- Int 1 : int
+|-- Function shadow() -> int
+|   |-- Assign
+|   |   |-- Name limit : int
+|   |   `-- Int 100 : int
+|   `-- Return
+|       `-- Name limit : int
+|-- Function nothing(n: int)
+|   |-- If
+|   |   |-- Compare > : bool
+|   |   |   |-- Name n : int
+|   |   |   `-- Int 0 : int
+|   |   `-- Then
+|   |       `-- Return
+|   `-- Return
+|-- Expression
+|   `-- Call raise_limit
+|-- Expression
+|   `-- Call nothing
+|       `-- Int 1 : int
+|-- Assign
+|   |-- Name max : int
+|   `-- Int 2 : int
+`-- Expression
+    `-- Call built-in print
+        |-- Call sign : str
+        |   `-- Unary - : int
+        |       `-- Int 4 : int
+        |-- Call first_square_above : int
+        |   `-- Int 50 : int
+        |-- Call is_even : bool
+        |   `-- Int 10 : int
+        |-- Name limit : int
+        |-- Call shadow : int
+        |-- Name max : int
+        `-- Compare == : bool
+            |-- Str "__main__" : str
+            `-- Str "__main__" : str

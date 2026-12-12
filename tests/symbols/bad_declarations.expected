@@ -25,6 +25,9 @@ tests/symbols/bad_declarations.py:13:20: error: the default of field 'total' mus
 tests/symbols/bad_declarations.py:15:9: error: method 'area' needs 'self' as its first parameter
    15 |     def area():
       |         ^
+tests/symbols/bad_declarations.py:16:16: error: 'area' has no '-> type', so it cannot return a value
+   16 |         return 0
+      |                ^
 tests/symbols/bad_declarations.py:18:14: error: the first parameter of a method must be 'self' without a type
    18 |     def grow(this, by):
       |              ^
@@ -58,4 +61,4 @@ tests/symbols/bad_declarations.py:33:5: error: 'f' is already defined on line 30
 tests/symbols/bad_declarations.py:36:7: error: 'list' is a built-in type
    36 | class list:
       |       ^
-20 errors, 0 warnings
+21 errors, 0 warnings

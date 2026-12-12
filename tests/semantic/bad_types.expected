@@ -1,0 +1,106 @@
+tests/semantic/bad_types.py:2:9: error: 'count' must be int, not str
+    2 | count = "one"
+      |         ^
+tests/semantic/bad_types.py:3:9: error: 'count' must be int, not float
+    3 | count = 2.5
+      |         ^
+tests/semantic/bad_types.py:4:1: error: 'count' is already int
+    4 | count: str = "x"
+      | ^
+tests/semantic/bad_types.py:5:16: error: 'price' must be float, not str
+    5 | price: float = "free"
+      |                ^
+tests/semantic/bad_types.py:6:14: error: 'flag' must be bool, not int
+    6 | flag: bool = 1
+      |              ^
+tests/semantic/bad_types.py:7:12: error: cannot use '+' with str and int, convert with str() first
+    7 | text = "a" + 1
+      |            ^
+tests/semantic/bad_types.py:8:13: error: cannot use '-' with str and str
+    8 | text2 = "a" - "b"
+      |             ^
+tests/semantic/bad_types.py:9:9: error: '-' needs a number, not str
+    9 | minus = -"a"
+      |         ^
+tests/semantic/bad_types.py:10:14: error: this list holds int, not str
+   10 | values = [1, "two", 3]
+      |              ^
+tests/semantic/bad_types.py:11:15: error: this list holds float, not int
+   11 | mixed = [1.5, 2]
+      |               ^
+tests/semantic/bad_types.py:12:9: error: an empty list needs a type, for example 'x: list[int] = []'
+   12 | empty = []
+      |         ^
+tests/semantic/bad_types.py:13:1: error: 'nothing' needs a type, for example 'nothing: SomeClass = None'
+   13 | nothing = None
+      | ^
+tests/semantic/bad_types.py:14:11: error: a list that starts with None needs a type
+   14 | starts = [None, 1]
+      |           ^
+tests/semantic/bad_types.py:15:24: error: this list holds float, not str
+   15 | row: list[float] = [1, "x"]
+      |                        ^
+tests/semantic/bad_types.py:16:10: error: cannot compare int with str using '=='
+   16 | same = 1 == "1"
+      |          ^
+tests/semantic/bad_types.py:17:13: error: cannot compare str with int using '<'
+   17 | order = "a" < 2
+      |             ^
+tests/semantic/bad_types.py:18:8: error: 'and' needs bool values, not int
+   18 | both = 1 and 2
+      |        ^
+tests/semantic/bad_types.py:18:14: error: 'and' needs bool values, not int
+   18 | both = 1 and 2
+      |              ^
+tests/semantic/bad_types.py:19:15: error: None cannot be used as a condition
+   19 | neither = not None
+      |               ^
+tests/semantic/bad_types.py:21:9: error: an index must be int, not str
+   21 | numbers["a"] = 1
+      |         ^
+tests/semantic/bad_types.py:22:14: error: this element must be int, not str
+   22 | numbers[0] = "x"
+      |              ^
+tests/semantic/bad_types.py:23:18: error: an index must be int, not float
+   23 | number = numbers[1.5]
+      |                  ^
+tests/semantic/bad_types.py:25:1: error: the characters of a str cannot be changed
+   25 | word[0] = "z"
+      | ^
+tests/semantic/bad_types.py:26:1: error: the characters of a str cannot be changed
+   26 | word[0] += "z"
+      | ^
+tests/semantic/bad_types.py:27:9: error: int cannot be indexed
+   27 | digit = count[0]
+      |         ^
+tests/semantic/bad_types.py:28:12: error: division by zero
+   28 | zero = 5 / 0
+      |            ^
+tests/semantic/bad_types.py:29:13: error: division by zero
+   29 | zero = 5 // 0.0
+      |             ^
+tests/semantic/bad_types.py:30:12: error: division by zero
+   30 | zero = 5 % 0
+      |            ^
+tests/semantic/bad_types.py:31:1: error: '/=' gives float here, but the variable is int
+   31 | count /= 2
+      | ^
+tests/semantic/bad_types.py:32:1: error: '+=' gives float here, but the variable is int
+   32 | count += 1.5
+      | ^
+tests/semantic/bad_types.py:33:1: error: cannot use '+=' with int and str
+   33 | count += "a"
+      | ^
+tests/semantic/bad_types.py:34:1: error: cannot use '+=' with list[int] and list[int]
+   34 | numbers += numbers
+      | ^
+tests/semantic/bad_types.py:35:7: error: integer is too large for 32 bits
+   35 | big = 2147483648
+      |       ^
+tests/semantic/bad_types.py:36:16: error: the number of repeats must be int, not float
+   36 | repeat = [0] * 2.5
+      |                ^
+tests/semantic/bad_types.py:37:4: error: None cannot be used as a condition
+   37 | if None:
+      |    ^
+35 errors, 0 warnings

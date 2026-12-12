@@ -19,6 +19,7 @@ typedef struct Sema {
     FuncDef *func;          /* the function being checked, or NULL at module level */
     int order;              /* module level: position of the current statement */
     int loop_depth;
+    bool has_break;         /* the loop being checked contains a break */
     List *global_names;     /* const char, named by "global" in this function */
     List *used_names;       /* const char, used so far in this function */
 } Sema;
@@ -36,5 +37,24 @@ Expr *cast_to(Expr *e, Type *to);                       /* always wraps e */
 
 /* sema_decl.c */
 void declare_program(Sema *s);
+
+/* sema_expr.c
+ *
+ * These return the expression to use from now on, which may be a converted
+ * copy, so always store the result. "expected" is a hint that gives an empty
+ * list its type; it may be NULL. */
+Expr *check_expr(Sema *s, Expr *e, Type *expected);
+Expr *check_value(Sema *s, Expr *e, Type *expected);    /* rejects calls that return nothing */
+Expr *check_as(Sema *s, Expr *e, Type *type, const char *what);     /* must convert to type */
+Expr *check_condition(Sema *s, Expr *e);                /* result is always bool */
+
+/* Result type of "left op right", or NULL if not allowed. *operand is the type
+ * both sides must be converted to. Also reports division by a literal zero. */
+Type *arithmetic_type(Op op, const Type *left, const Expr *right, Type **operand);
+
+/* sema_stmt.c */
+void infer_fields(Sema *s);         /* fields that __init__ creates */
+void check_module(Sema *s);
+void check_functions(Sema *s);
 
 #endif

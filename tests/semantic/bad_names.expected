@@ -1,0 +1,40 @@
+tests/semantic/bad_names.py:1:7: error: 'missing' is not defined
+    1 | print(missing)
+      |       ^
+tests/semantic/bad_names.py:2:7: error: 'later' is used before it is assigned
+    2 | print(later)
+      |       ^
+tests/semantic/bad_names.py:4:1: error: 'early' is used before its definition on line 7
+    4 | early()
+      | ^
+tests/semantic/bad_names.py:11:1: error: 'early' is already a function, defined on line 7
+   11 | early = 5
+      | ^
+tests/semantic/bad_names.py:16:5: error: 'total' is local to this function and has no value yet (add 'global total' to change the global variable)
+   16 |     total += n
+      |     ^
+tests/semantic/bad_names.py:20:11: error: 'x' is used before it is assigned
+   20 |     print(x)
+      |           ^
+tests/semantic/bad_names.py:26:5: error: 'total' is used before this 'global'
+   26 |     global total
+      |     ^
+tests/semantic/bad_names.py:30:5: error: there is no global variable 'nothing'
+   30 |     global nothing
+      |     ^
+tests/semantic/bad_names.py:34:5: error: 'total' is already a local name
+   34 |     global total
+      |     ^
+tests/semantic/bad_names.py:39:5: error: write the type of global 'total' where it is first assigned
+   39 |     total: int = 4
+      |     ^
+tests/semantic/bad_names.py:42:7: error: 'early' is a function, use it as 'early(...)'
+   42 | print(early)
+      |       ^
+tests/semantic/bad_names.py:43:7: error: 'len' is a function, use it as 'len(...)'
+   43 | print(len)
+      |       ^
+tests/semantic/bad_names.py:44:1: error: 'global' is only allowed in a function
+   44 | global total
+      | ^
+13 errors, 0 warnings

@@ -104,7 +104,12 @@ Symbol *lookup(Sema *s, const char *name, Loc loc)
         /* Python makes a name local to a function if the function assigns it
          * anywhere, even when a global with the same name exists. */
         if (sym || (scope == s->scope && names_contain(scope->will_assign, name))) {
-            diag_error(loc, "'%s' is used before it is assigned", name);
+            const Symbol *global = s->func ? scope_find(s->globals, name) : NULL;
+            if (global && global->kind == SYM_GLOBAL)
+                diag_error(loc, "'%s' is local to this function and has no value yet "
+                           "(add 'global %s' to change the global variable)", name, name);
+            else
+                diag_error(loc, "'%s' is used before it is assigned", name);
             return NULL;
         }
     }
@@ -145,5 +150,9 @@ void analyze(Program *program)
     program->funcs = list_new();
     program->classes = list_new();
 
+    /* Functions are checked last because they can read every global variable. */
     declare_program(&s);
+    infer_fields(&s);
+    check_module(&s);
+    check_functions(&s);
 }

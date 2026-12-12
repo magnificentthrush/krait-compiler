@@ -6,6 +6,9 @@
 Each folder below holds small programs. The compiler's output for NAME.py must
 match NAME.expected. Programs named bad_*.py must be rejected with exit code 1,
 and all others must be accepted with exit code 0.
+
+Every program Krait accepts must also be a valid Python program, so accepted
+programs are run with Python too.
 """
 import glob
 import os
@@ -19,6 +22,7 @@ PHASES = {
     "lexer": ["--tokens"],
     "parser": ["--ast"],
     "symbols": ["--symbols"],
+    "semantic": ["--typed-ast"],
 }
 
 
@@ -53,23 +57,33 @@ def check_expected(path, flags, update):
     return None
 
 
+def check_is_python(path):
+    result = subprocess.run([sys.executable, path], cwd=ROOT, capture_output=True, text=True,
+                            stdin=subprocess.DEVNULL)
+    return f"Python rejects this program\n{result.stderr}" if result.returncode else None
+
+
 def main():
     update = "--update" in sys.argv[1:]
     if not os.path.exists(KRAIT):
         sys.exit("build the compiler first: mingw32-make")
 
-    passed, failures = 0, []
+    checks = []
     for phase, flags in PHASES.items():
         for path in programs("tests", phase):
-            problem = check_expected(path, flags, update)
-            if problem:
-                failures.append((path, problem))
-            else:
-                passed += 1
+            checks.append((path, check_expected(path, flags, update)))
+    for path in programs("examples"):
+        code, output = run([KRAIT, "--typed-ast", path])
+        checks.append((path, f"Krait rejects this program\n{output}" if code else None))
+    for path in programs("examples") + programs("tests", "semantic"):
+        if not os.path.basename(path).startswith("bad_"):
+            checks.append((path + " (Python)", check_is_python(path)))
+
+    failures = [(path, problem) for path, problem in checks if problem]
 
     for path, problem in failures:
         print(f"FAIL {path}: {problem}")
-    print(f"{passed} passed, {len(failures)} failed")
+    print(f"{len(checks) - len(failures)} passed, {len(failures)} failed")
     sys.exit(1 if failures else 0)
 
 

@@ -1,6 +1,7 @@
-#include "ast.h"
+#include "types.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* ---- construction -------------------------------------------------------- */
@@ -103,10 +104,49 @@ static void draw(const Node *n, const char *indent)
 
 static Node *stmt_node(const Stmt *s);
 
+/* The shortest text that reads back as the same number, as Python prints it. */
+static char *float_text(double value)
+{
+    char *text = NULL;
+
+    for (int digits = 1; digits <= 17; digits++) {
+        text = format("%.*g", digits, value);
+        if (strtod(text, NULL) == value)
+            break;
+    }
+    return strpbrk(text, ".einf") ? text : format("%s.0", text);
+}
+
 static char *type_name_text(const TypeName *t)
 {
     return t->elem ? format("%s[%s]", t->name, type_name_text(t->elem))
                    : format("%s", t->name);
+}
+
+static Node *expr_node(const Expr *e);
+
+static Node *labelled(const char *label, const Expr *e)
+{
+    Node *n = node(format("%s", label));
+    list_add(n->kids, expr_node(e));
+    return n;
+}
+
+static char *call_label(const Expr *e)
+{
+    static const char *const builtins[] = {
+        [BI_PRINT] = "print", [BI_INPUT] = "input", [BI_LEN] = "len", [BI_ABS] = "abs",
+        [BI_MIN] = "min", [BI_MAX] = "max", [BI_APPEND] = "append", [BI_POP] = "pop",
+    };
+
+    switch (e->call.kind) {
+    case CALL_FUNCTION:    return format("Call %s", e->call.func->name);
+    case CALL_METHOD:      return format("Call %s.%s", e->call.func->owner->name,
+                                         e->call.func->name);
+    case CALL_CONSTRUCTOR: return format("New %s", e->call.cls->name);
+    case CALL_BUILTIN:     return format("Call built-in %s", builtins[e->call.builtin]);
+    default:               return format("Call");
+    }
 }
 
 static Node *expr_node(const Expr *e)
@@ -116,7 +156,7 @@ static Node *expr_node(const Expr *e)
 
     switch (e->kind) {
     case EX_INT:   label = format("Int %lld", e->int_val); break;
-    case EX_FLOAT: label = format("Float %g", e->float_val); break;
+    case EX_FLOAT: label = format("Float %s", float_text(e->float_val)); break;
     case EX_BOOL:  label = format("Bool %s", e->bool_val ? "True" : "False"); break;
     case EX_STR:   label = format("Str %s", quoted(e->str_val)); break;
     case EX_NONE:  label = format("None"); break;
@@ -140,15 +180,16 @@ static Node *expr_node(const Expr *e)
         list_add(n->kids, expr_node(e->binary.right));
         break;
     case EX_CALL:
-        label = format("Call");
-        list_add(n->kids, expr_node(e->call.callee));
+        label = call_label(e);
+        if (e->call.kind == CALL_UNRESOLVED)
+            list_add(n->kids, expr_node(e->call.callee));
+        if (e->call.self)
+            list_add(n->kids, labelled("Object", e->call.self));
         for (int i = 0; i < e->call.args->count; i++)
             list_add(n->kids, expr_node(e->call.args->items[i]));
         for (int i = 0; i < e->call.keywords->count; i++) {
             const Keyword *k = e->call.keywords->items[i];
-            Node *kid = node(format("Keyword %s", k->name));
-            list_add(kid->kids, expr_node(k->value));
-            list_add(n->kids, kid);
+            list_add(n->kids, labelled(format("Keyword %s", k->name), k->value));
         }
         break;
     case EX_ATTR:
@@ -165,6 +206,8 @@ static Node *expr_node(const Expr *e)
         list_add(n->kids, expr_node(e->cast.operand));
         break;
     }
+    if (e->type && e->type->kind != TY_NONE)
+        label = format("%s : %s", label, type_text(e->type));
     n->label = label;
     return n;
 }
@@ -229,9 +272,15 @@ static Node *stmt_node(const Stmt *s)
         list_add(n->kids, block_node("Body", s->while_.body));
         break;
     case ST_FOR:
-        n->label = "For";
+        n->label = s->for_.is_range ? "For range" : "For";
         list_add(n->kids, expr_node(s->for_.target));
-        list_add(n->kids, expr_node(s->for_.iterable));
+        if (s->for_.is_range) {
+            list_add(n->kids, labelled("Start", s->for_.start));
+            list_add(n->kids, labelled("Stop", s->for_.stop));
+            list_add(n->kids, labelled("Step", s->for_.step));
+        } else {
+            list_add(n->kids, expr_node(s->for_.iterable));
+        }
         list_add(n->kids, block_node("Body", s->for_.body));
         break;
     case ST_BREAK:    n->label = "Break"; break;

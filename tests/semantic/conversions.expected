@@ -1,0 +1,150 @@
+Program
+|-- Assign
+|   |-- Name n : int
+|   `-- Int 7 : int
+|-- Assign : float
+|   |-- Name half : float
+|   `-- Cast : float
+|       `-- Name n : int
+|-- Assign
+|   |-- Name ratio : float
+|   `-- Binary / : float
+|       |-- Cast : float
+|       |   `-- Name n : int
+|       `-- Float 2.0 : float
+|-- Assign
+|   |-- Name mixed : float
+|   `-- Binary * : float
+|       |-- Cast : float
+|       |   `-- Name n : int
+|       `-- Float 1.5 : float
+|-- Assign
+|   |-- Name flag : bool
+|   `-- Bool True : bool
+|-- Assign
+|   |-- Name number : int
+|   `-- Binary + : int
+|       |-- Cast : int
+|       |   `-- Name flag : bool
+|       `-- Int 1 : int
+|-- Assign
+|   |-- Name power : float
+|   `-- Binary ** : float
+|       |-- Float 2.0 : float
+|       `-- Cast : float
+|           `-- Unary - : int
+|               `-- Int 1 : int
+|-- Assign
+|   |-- Name whole : int
+|   `-- Binary ** : int
+|       |-- Int 2 : int
+|       `-- Int 3 : int
+|-- Assign
+|   |-- Name lowest : int
+|   `-- Int -2147483648 : int
+|-- Assign
+|   |-- Name same : int
+|   `-- Name n : int
+|-- Assign : list[float]
+|   |-- Name values : list[float]
+|   `-- List : list[float]
+|       |-- Float 1.0 : float
+|       |-- Float 2.5 : float
+|       `-- Cast : float
+|           `-- Bool True : bool
+|-- Assign : list[float]
+|   |-- Name zeros : list[float]
+|   `-- Binary * : list[float]
+|       |-- List : list[float]
+|       |   `-- Float 0.0 : float
+|       `-- Int 3 : int
+|-- Assign
+|   |-- Name grid : list[list[int]]
+|   `-- List : list[list[int]]
+|       |-- Binary * : list[int]
+|       |   |-- List : list[int]
+|       |   |   `-- Int 0 : int
+|       |   `-- Int 2 : int
+|       `-- List : list[int]
+|           |-- Int 1 : int
+|           `-- Int 1 : int
+|-- Assign
+|   |-- Name half : float
+|   `-- Cast : float
+|       `-- Name flag : bool
+|-- Expression
+|   `-- Call built-in print
+|       |-- Binary + : int
+|       |   |-- Binary + : int
+|       |   |   |-- Cast : int
+|       |   |   |   `-- Str "12" : str
+|       |   |   `-- Cast : int
+|       |   |       `-- Float 2.9 : float
+|       |   `-- Cast : int
+|       |       `-- Name flag : bool
+|       |-- Cast : float
+|       |   `-- Str "1.5" : str
+|       |-- Binary + : str
+|       |   |-- Cast : str
+|       |   |   `-- Name n : int
+|       |   `-- Str "!" : str
+|       |-- Cast : bool
+|       |   `-- Name n : int
+|       `-- Str "same" : str
+|-- Expression
+|   `-- Call built-in print
+|       |-- Call built-in min : float
+|       |   |-- Float 1.0 : float
+|       |   `-- Float 2.5 : float
+|       |-- Call built-in max : int
+|       |   |-- Int 3 : int
+|       |   `-- Int 4 : int
+|       |-- Call built-in abs : float
+|       |   `-- Unary - : float
+|       |       `-- Float 2.5 : float
+|       `-- Call built-in abs : int
+|           `-- Cast : int
+|               `-- Name flag : bool
+|-- If
+|   |-- Cast : bool
+|   |   `-- Name n : int
+|   `-- Then
+|       `-- Expression
+|           `-- Call built-in print
+|               `-- Str "n is not zero" : str
+|-- If
+|   |-- Logical and : bool
+|   |   |-- Unary not : bool
+|   |   |   `-- Cast : bool
+|   |   |       `-- Name values : list[float]
+|   |   `-- Unary not : bool
+|   |       `-- Cast : bool
+|   |           `-- Str "text" : str
+|   `-- Then
+|       `-- Expression
+|           `-- Call built-in print
+|               `-- Str "never" : str
+|-- While
+|   |-- Bool True : bool
+|   `-- Body
+|       `-- Break
+|-- Update +=
+|   |-- Name half : float
+|   `-- Cast : float
+|       `-- Name n : int
+`-- Expression
+    `-- Call built-in print
+        |-- Compare == : bool
+        |   |-- Name flag : bool
+        |   `-- Bool True : bool
+        |-- Compare < : bool
+        |   |-- Cast : int
+        |   |   `-- Name flag : bool
+        |   `-- Int 2 : int
+        |-- Compare > : bool
+        |   |-- Name half : float
+        |   `-- Cast : float
+        |       `-- Name n : int
+        `-- Compare < : bool
+            |-- Str "a" : str
+            `-- Str "b" : str

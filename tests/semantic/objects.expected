@@ -1,0 +1,247 @@
+Program
+|-- Import dataclass from dataclasses
+|-- Struct Size
+|   |-- Assign : int
+|   |   `-- Name width : int
+|   |-- Assign : int
+|   |   |-- Name height : int
+|   |   `-- Int 2 : int
+|   |-- Assign : float
+|   |   |-- Name scale : float
+|   |   `-- Float 1.0 : float
+|   `-- Function area(self) -> float
+|       `-- Return
+|           `-- Binary * : float
+|               |-- Cast : float
+|               |   `-- Binary * : int
+|               |       |-- Attribute .width : int
+|               |       |   `-- Name self : Size
+|               |       `-- Attribute .height : int
+|               |           `-- Name self : Size
+|               `-- Attribute .scale : float
+|                   `-- Name self : Size
+|-- Class Tree
+|   |-- Expression
+|   |   `-- Str "A binary search tree."
+|   |-- Assign : int
+|   |   |-- Name count : int
+|   |   `-- Int 0 : int
+|   |-- Function __init__(self, value: int, size: Size)
+|   |   |-- Assign
+|   |   |   |-- Attribute .value : int
+|   |   |   |   `-- Name self : Tree
+|   |   |   `-- Name value : int
+|   |   |-- Assign
+|   |   |   |-- Attribute .size : Size
+|   |   |   |   `-- Name self : Tree
+|   |   |   `-- Name size : Size
+|   |   |-- Assign
+|   |   |   |-- Attribute .twice : int
+|   |   |   |   `-- Name self : Tree
+|   |   |   `-- Binary * : int
+|   |   |       |-- Name value : int
+|   |   |       `-- Int 2 : int
+|   |   |-- Assign
+|   |   |   |-- Attribute .label : str
+|   |   |   |   `-- Name self : Tree
+|   |   |   `-- Binary + : str
+|   |   |       |-- Str "node " : str
+|   |   |       `-- Cast : str
+|   |   |           `-- Name value : int
+|   |   |-- Assign : Tree
+|   |   |   |-- Attribute .left : Tree
+|   |   |   |   `-- Name self : Tree
+|   |   |   `-- None : Tree
+|   |   `-- Assign : Tree
+|   |       |-- Attribute .right : Tree
+|   |       |   `-- Name self : Tree
+|   |       `-- None : Tree
+|   |-- Function insert(self, value: int) -> None
+|   |   `-- If
+|   |       |-- Compare < : bool
+|   |       |   |-- Name value : int
+|   |       |   `-- Attribute .value : int
+|   |       |       `-- Name self : Tree
+|   |       |-- Then
+|   |       |   `-- If
+|   |       |       |-- Compare is : bool
+|   |       |       |   |-- Attribute .left : Tree
+|   |       |       |   |   `-- Name self : Tree
+|   |       |       |   `-- None : Tree
+|   |       |       |-- Then
+|   |       |       |   `-- Assign
+|   |       |       |       |-- Attribute .left : Tree
+|   |       |       |       |   `-- Name self : Tree
+|   |       |       |       `-- New Tree : Tree
+|   |       |       |           |-- Name value : int
+|   |       |       |           `-- Attribute .size : Size
+|   |       |       |               `-- Name self : Tree
+|   |       |       `-- Else
+|   |       |           `-- Expression
+|   |       |               `-- Call Tree.insert
+|   |       |                   |-- Object
+|   |       |                   |   `-- Attribute .left : Tree
+|   |       |                   |       `-- Name self : Tree
+|   |       |                   `-- Name value : int
+|   |       `-- Else
+|   |           `-- If
+|   |               |-- Compare is : bool
+|   |               |   |-- Attribute .right : Tree
+|   |               |   |   `-- Name self : Tree
+|   |               |   `-- None : Tree
+|   |               |-- Then
+|   |               |   `-- Assign
+|   |               |       |-- Attribute .right : Tree
+|   |               |       |   `-- Name self : Tree
+|   |               |       `-- New Tree : Tree
+|   |               |           |-- Name value : int
+|   |               |           `-- Attribute .size : Size
+|   |               |               `-- Name self : Tree
+|   |               `-- Else
+|   |                   `-- Expression
+|   |                       `-- Call Tree.insert
+|   |                           |-- Object
+|   |                           |   `-- Attribute .right : Tree
+|   |                           |       `-- Name self : Tree
+|   |                           `-- Name value : int
+|   `-- Function depth(self) -> int
+|       |-- Assign
+|       |   |-- Name left : int
+|       |   `-- Int 0 : int
+|       |-- Assign
+|       |   |-- Name right : int
+|       |   `-- Int 0 : int
+|       |-- If
+|       |   |-- Cast : bool
+|       |   |   `-- Attribute .left : Tree
+|       |   |       `-- Name self : Tree
+|       |   `-- Then
+|       |       `-- Assign
+|       |           |-- Name left : int
+|       |           `-- Call Tree.depth : int
+|       |               `-- Object
+|       |                   `-- Attribute .left : Tree
+|       |                       `-- Name self : Tree
+|       |-- If
+|       |   |-- Compare is not : bool
+|       |   |   |-- Attribute .right : Tree
+|       |   |   |   `-- Name self : Tree
+|       |   |   `-- None : Tree
+|       |   `-- Then
+|       |       `-- Assign
+|       |           |-- Name right : int
+|       |           `-- Call Tree.depth : int
+|       |               `-- Object
+|       |                   `-- Attribute .right : Tree
+|       |                       `-- Name self : Tree
+|       `-- Return
+|           `-- Binary + : int
+|               |-- Call built-in max : int
+|               |   |-- Name left : int
+|               |   `-- Name right : int
+|               `-- Int 1 : int
+|-- Function find(node: Tree, value: int) -> Tree
+|   |-- If
+|   |   |-- Compare is : bool
+|   |   |   |-- Name node : Tree
+|   |   |   `-- None : Tree
+|   |   `-- Then
+|   |       `-- Return
+|   |           `-- None : Tree
+|   |-- If
+|   |   |-- Compare == : bool
+|   |   |   |-- Attribute .value : int
+|   |   |   |   `-- Name node : Tree
+|   |   |   `-- Name value : int
+|   |   `-- Then
+|   |       `-- Return
+|   |           `-- Name node : Tree
+|   |-- If
+|   |   |-- Compare < : bool
+|   |   |   |-- Name value : int
+|   |   |   `-- Attribute .value : int
+|   |   |       `-- Name node : Tree
+|   |   `-- Then
+|   |       `-- Return
+|   |           `-- Call find : Tree
+|   |               |-- Attribute .left : Tree
+|   |               |   `-- Name node : Tree
+|   |               `-- Name value : int
+|   `-- Return
+|       `-- Call find : Tree
+|           |-- Attribute .right : Tree
+|           |   `-- Name node : Tree
+|           `-- Name value : int
+|-- Assign
+|   |-- Name root : Tree
+|   `-- New Tree : Tree
+|       |-- Int 50 : int
+|       `-- New Size : Size
+|           |-- Int 3 : int
+|           |-- Int 2 : int
+|           `-- Float 1.0 : float
+|-- For
+|   |-- Name value : int
+|   |-- List : list[int]
+|   |   |-- Int 30 : int
+|   |   |-- Int 70 : int
+|   |   |-- Int 20 : int
+|   |   |-- Int 40 : int
+|   |   |-- Int 60 : int
+|   |   |-- Int 80 : int
+|   |   `-- Int 10 : int
+|   `-- Body
+|       `-- Expression
+|           `-- Call Tree.insert
+|               |-- Object
+|               |   `-- Name root : Tree
+|               `-- Name value : int
+|-- Assign
+|   |-- Name trees : list[Tree]
+|   `-- List : list[Tree]
+|       |-- Name root : Tree
+|       |-- Attribute .left : Tree
+|       |   `-- Name root : Tree
+|       `-- None : Tree
+|-- Update +=
+|   |-- Attribute .count : int
+|   |   `-- Index : Tree
+|   |       |-- Name trees : list[Tree]
+|   |       `-- Int 0 : int
+|   `-- Int 1 : int
+|-- Expression
+|   `-- Call built-in print
+|       |-- Call Tree.depth : int
+|       |   `-- Object
+|       |       `-- Name root : Tree
+|       |-- Attribute .label : str
+|       |   `-- Call find : Tree
+|       |       |-- Name root : Tree
+|       |       `-- Int 60 : int
+|       |-- Compare is : bool
+|       |   |-- Call find : Tree
+|       |   |   |-- Name root : Tree
+|       |   |   `-- Int 99 : int
+|       |   `-- None : Tree
+|       `-- Compare is : bool
+|           |-- Index : Tree
+|           |   |-- Name trees : list[Tree]
+|           |   `-- Int 1 : int
+|           `-- Attribute .left : Tree
+|               `-- Name root : Tree
+`-- Expression
+    `-- Call built-in print
+        |-- Call Size.area : float
+        |   `-- Object
+        |       `-- Attribute .size : Size
+        |           `-- Name root : Tree
+        |-- Call Size.area : float
+        |   `-- Object
+        |       `-- New Size : Size
+        |           |-- Int 2 : int
+        |           |-- Int 3 : int
+        |           `-- Float 0.5 : float
+        |-- Attribute .count : int
+        |   `-- Name root : Tree
+        `-- Attribute .twice : int
+            `-- Name root : Tree

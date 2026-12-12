@@ -41,7 +41,7 @@ int main(int argc, char **argv)
     int errors;
 
     if (argc != 3) {
-        fprintf(stderr, "usage: krait --tokens|--ast|--symbols file.py\n");
+        fprintf(stderr, "usage: krait --tokens|--ast|--symbols|--typed-ast file.py\n");
         return 2;
     }
     source = read_source(argv[2]);
@@ -51,11 +51,10 @@ int main(int argc, char **argv)
         lexer_dump();
     } else {
         Program *program = parse(source);
-        bool symbols = strcmp(argv[1], "--symbols") == 0;
-        if (symbols && diag_error_count() == 0)
+        if (strcmp(argv[1], "--ast") != 0 && diag_error_count() == 0)
             analyze(program);
         if (diag_error_count() == 0) {
-            if (symbols)
+            if (strcmp(argv[1], "--symbols") == 0)
                 symbols_print(program);
             else
                 ast_print(program);

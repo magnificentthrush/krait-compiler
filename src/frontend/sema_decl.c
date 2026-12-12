@@ -135,10 +135,11 @@ static bool is_new_member(const ClassDef *cls, const char *name, Loc loc)
     return !old;
 }
 
-static void declare_field(Sema *s, ClassDef *cls, const Stmt *st)
+static void declare_field(Sema *s, ClassDef *cls, Stmt *st)
 {
-    const char *name = st->assign.target->name.name;
-    Loc loc = st->assign.target->loc;
+    Expr *target = st->assign.target;
+    const char *name = target->name.name;
+    Loc loc = target->loc;
     Type *type;
     Symbol *field;
 
@@ -155,8 +156,13 @@ static void declare_field(Sema *s, ClassDef *cls, const Stmt *st)
 
     field = scope_define(cls->scope, name, SYM_FIELD, type, loc);
     field->assigned = true;
-    if (st->assign.value)
+    target->name.sym = field;
+    target->type = type;
+    if (st->assign.value) {
         field->init = field_default(st->assign.value, name, type);
+        if (field->init)
+            st->assign.value = field->init;
+    }
     list_add(cls->fields, field);
 }
 

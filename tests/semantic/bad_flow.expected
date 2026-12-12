@@ -1,0 +1,40 @@
+tests/semantic/bad_flow.py:1:1: error: 'break' is only allowed in a loop
+    1 | break
+      | ^
+tests/semantic/bad_flow.py:2:1: error: 'continue' is only allowed in a loop
+    2 | continue
+      | ^
+tests/semantic/bad_flow.py:3:1: error: 'return' is only allowed in a function
+    3 | return 5
+      | ^
+tests/semantic/bad_flow.py:6:5: error: 'no_return' can end without returning int
+    6 | def no_return(n: int) -> int:
+      |     ^
+tests/semantic/bad_flow.py:11:5: error: 'falls_out_of_loop' can end without returning int
+   11 | def falls_out_of_loop() -> int:
+      |     ^
+tests/semantic/bad_flow.py:17:12: error: the return value of 'wrong_type' must be int, not str
+   17 |     return "one"
+      |            ^
+tests/semantic/bad_flow.py:21:5: error: 'empty_return' must return int
+   21 |     return
+      |     ^
+tests/semantic/bad_flow.py:25:12: error: 'not_declared' has no '-> type', so it cannot return a value
+   25 |     return 1
+      |            ^
+tests/semantic/bad_flow.py:30:5: warning: this code can never run
+   30 |     print("never")
+      |     ^
+tests/semantic/bad_flow.py:35:5: error: a function must be at the top level of the file
+   35 |     def inner() -> None:
+      |     ^
+tests/semantic/bad_flow.py:37:5: error: a class must be at the top level of the file
+   37 |     class Inner:
+      |     ^
+tests/semantic/bad_flow.py:42:5: error: an import must be at the top level of the file
+   42 |     from dataclasses import dataclass
+      |     ^
+tests/semantic/bad_flow.py:44:1: warning: this expression has no effect
+   44 | 1 + 1
+      | ^
+11 errors, 2 warnings
