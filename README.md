@@ -46,7 +46,7 @@ build\krait.exe --help
 | Phase | State |
 |-------|-------|
 | Lexer, parser, semantic analysis, interface | done |
-| Three-address code, optimizer, x86 code, linking | not started, see the open issues |
+| Three-address code, optimizer, x86 code, linking | not started, see [docs/HANDOFF.md](docs/HANDOFF.md) |
 
 ## Folders
 
@@ -63,6 +63,7 @@ build\krait.exe --help
 
 | File | Content |
 |------|---------|
+| [docs/HANDOFF.md](docs/HANDOFF.md) | For Muaz: what is finished and what is left to do |
 | [docs/PLAN.md](docs/PLAN.md) | Architecture, work split, order of work |
 | [docs/LANGUAGE.md](docs/LANGUAGE.md) | The language Krait accepts |
 | [docs/AST.md](docs/AST.md) | What the back end can rely on |

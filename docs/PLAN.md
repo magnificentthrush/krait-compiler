@@ -53,6 +53,8 @@ of us has to edit the other's folder.
 Group members: Yawar Kamal (2023763) and Muaz Nadeem (2023322). The front end
 carries 35% of the marks plus the interface; the back end carries 40%.
 
+Issues 1 to 7 are finished. [HANDOFF.md](HANDOFF.md) describes what is left for Muaz.
+
 ## Order of work
 
 1. **M1 Front end** (issues 1 to 6). Nothing here waits for the back end.
