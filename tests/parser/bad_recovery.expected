@@ -1,0 +1,22 @@
+tests/parser/bad_recovery.py:1:6: error: syntax error, unexpected '='
+    1 | if x = 1:
+      |      ^
+tests/parser/bad_recovery.py:2:9: error: syntax error, unexpected '='
+    2 |     y = = 2
+      |         ^
+tests/parser/bad_recovery.py:7:5: error: syntax error, unexpected integer, expecting name
+    7 | for 5 in x:
+      |     ^
+tests/parser/bad_recovery.py:9:8: error: syntax error, unexpected end of line
+    9 | while x
+      |        ^
+tests/parser/bad_recovery.py:11:9: error: syntax error, unexpected indent
+   11 |         w = 2
+      |         ^
+tests/parser/bad_recovery.py:12:12: error: syntax error, unexpected end of line
+   12 |     v = 3 +
+      |            ^
+tests/parser/bad_recovery.py:14:5: error: syntax error, unexpected ')'
+   14 | u = )
+      |     ^
+7 errors, 0 warnings

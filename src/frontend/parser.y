@@ -61,6 +61,10 @@ static Program *result;
 %token NOT "not" OR "or" PASS "pass" RETURN "return" TRUE "True" WHILE "while"
 %token ARROW "->" EQ "==" NE "!=" LE "<=" GE ">=" POW "**" FLOORDIV "//"
 
+/* After "error NEWLINE", an INDENT belongs to the broken line. */
+%precedence END_OF_ERROR
+%precedence INDENT
+
 %type <list>  stmts block else_part names params param_list exprs expr_list
 %type <stmt>  stmt simple_stmt compound_stmt func_def class_def
 %type <param> param
@@ -90,9 +94,16 @@ stmt
     : simple_stmt NEWLINE           { $$ = $1; }
     | compound_stmt                 { $$ = $1; }
       /* After an error, skip to the end of the line. If that line opened a
-         block, still parse the block so its own errors are found. */
-    | error NEWLINE                 { $$ = NULL; }
-    | error NEWLINE INDENT stmts DEDENT { $$ = NULL; }
+         block, still parse the block, and any else that belongs to it, so
+         that only real errors are reported. yyerrok turns error messages back
+         on at once; Bison would otherwise hide an error on the next line. */
+    | error NEWLINE         %prec END_OF_ERROR { $$ = NULL; yyerrok; }
+    | error NEWLINE INDENT { yyerrok; } stmts DEDENT else_part { $$ = NULL; }
+    | INDENT stmts DEDENT
+        {
+            diag_error(@1, "syntax error, unexpected indent");
+            $$ = NULL;
+        }
     ;
 
 block
