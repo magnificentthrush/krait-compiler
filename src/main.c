@@ -1,13 +1,99 @@
-/* Entry point of the Krait compiler. */
+/* Command line of the Krait compiler. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "ast.h"
+#include "backend.h"
 #include "diag.h"
 #include "lexer.h"
 #include "sema.h"
 #include "symtab.h"
+
+static const char usage[] =
+    "usage: krait [options] file.py\n"
+    "\n"
+    "Show a phase (more than one is allowed):\n"
+    "  --tokens      token table from the lexer\n"
+    "  --ast         syntax tree from the parser\n"
+    "  --symbols     symbol tables\n"
+    "  --typed-ast   syntax tree after type checking\n"
+    "  --tac         three-address code\n"
+    "  --tac-opt     three-address code after optimization\n"
+    "  --asm         x86 assembly\n"
+    "  --all         all of the above\n"
+    "\n"
+    "Build:\n"
+    "  (no option)   compile file.py to file.exe\n"
+    "  -o FILE       choose the name of the .exe\n"
+    "  --run         compile, then run the program\n"
+    "  --check       only look for errors\n"
+    "\n"
+    "  --help, --version\n"
+    "\n"
+    "Exit code: 0 success, 1 errors in the program, 2 wrong usage.\n";
+
+typedef struct Options {
+    const char *file;
+    bool tokens, ast, symbols, typed_ast;
+    bool check;
+    BackendOptions backend;
+} Options;
+
+static void wrong_usage(const char *message, const char *detail)
+{
+    fprintf(stderr, "krait: %s%s\n\n%s", message, detail, usage);
+    exit(2);
+}
+
+static Options read_options(int argc, char **argv)
+{
+    Options o = {0};
+
+    for (int i = 1; i < argc; i++) {
+        const char *arg = argv[i];
+        bool all = strcmp(arg, "--all") == 0;
+        bool known = all;
+
+        struct { const char *name; bool *flag; bool in_all; } flags[] = {
+            {"--tokens", &o.tokens, true},     {"--ast", &o.ast, true},
+            {"--symbols", &o.symbols, true},   {"--typed-ast", &o.typed_ast, true},
+            {"--tac", &o.backend.show_tac, true},
+            {"--tac-opt", &o.backend.show_optimized, true},
+            {"--asm", &o.backend.show_asm, true},
+            {"--check", &o.check, false},      {"--run", &o.backend.run, false},
+        };
+        for (size_t f = 0; f < sizeof flags / sizeof flags[0]; f++) {
+            if (strcmp(arg, flags[f].name) == 0 || (all && flags[f].in_all)) {
+                *flags[f].flag = true;
+                known = true;
+            }
+        }
+        if (known)
+            continue;
+
+        if (strcmp(arg, "--help") == 0) {
+            printf("%s", usage);
+            exit(0);
+        } else if (strcmp(arg, "--version") == 0) {
+            printf("Krait 1.0, a compiler for a typed subset of Python (target: 32-bit x86)\n");
+            exit(0);
+        } else if (strcmp(arg, "-o") == 0) {
+            if (++i == argc)
+                wrong_usage("-o needs a file name", "");
+            o.backend.output = argv[i];
+        } else if (arg[0] == '-') {
+            wrong_usage("unknown option ", arg);
+        } else if (o.file) {
+            wrong_usage("only one file can be compiled, found also ", arg);
+        } else {
+            o.file = arg;
+        }
+    }
+    if (!o.file)
+        wrong_usage("no file given", "");
+    return o;
+}
 
 /* Read the whole file, turning \r\n into \n and dropping a UTF-8 byte order
  * mark, so that later phases only ever see one kind of line ending. */
@@ -35,32 +121,83 @@ static const char *read_source(const char *path)
     return strncmp(text, "\xEF\xBB\xBF", 3) == 0 ? text + 3 : text;
 }
 
+/* "dir/fact.py" -> "dir/fact.exe" */
+static char *default_output(const char *file)
+{
+    size_t len = strlen(file);
+    if (len > 3 && strcmp(file + len - 3, ".py") == 0)
+        len -= 3;
+    return format("%.*s.exe", (int)len, file);
+}
+
+/* Title above each phase, only needed when several are shown. */
+static void title(const Options *o, const char *text)
+{
+    int shown = o->tokens + o->ast + o->symbols + o->typed_ast + o->backend.show_tac +
+                o->backend.show_optimized + o->backend.show_asm;
+    if (shown > 1)
+        printf("\n===== %s =====\n\n", text);
+}
+
+/* Print the errors, if any, and stop. */
+static void stop_on_errors(void)
+{
+    if (diag_error_count() > 0) {
+        fflush(stdout);
+        diag_flush();
+        exit(1);
+    }
+}
+
 int main(int argc, char **argv)
 {
-    const char *source;
-    int errors;
+    Options o = read_options(argc, argv);
+    bool front_end_flags = o.tokens || o.ast || o.symbols || o.typed_ast;
+    bool back_end_flags = o.backend.show_tac || o.backend.show_optimized || o.backend.show_asm;
+    bool build = o.backend.output || o.backend.run ||
+                 (!front_end_flags && !back_end_flags && !o.check);
+    bool needs_analysis = o.symbols || o.typed_ast || o.check || back_end_flags || build;
+    const char *source = read_source(o.file);
+    Program *program;
 
-    if (argc != 3) {
-        fprintf(stderr, "usage: krait --tokens|--ast|--symbols|--typed-ast file.py\n");
-        return 2;
-    }
-    source = read_source(argv[2]);
-    diag_init(argv[2], source);
-    if (strcmp(argv[1], "--tokens") == 0) {
+    diag_init(o.file, source);
+
+    if (o.tokens) {
+        title(&o, "Tokens");
         lexer_init(source);
         lexer_dump();
-    } else {
-        Program *program = parse(source);
-        if (strcmp(argv[1], "--ast") != 0 && diag_error_count() == 0)
-            analyze(program);
-        if (diag_error_count() == 0) {
-            if (strcmp(argv[1], "--symbols") == 0)
-                symbols_print(program);
-            else
-                ast_print(program);
-        }
+        stop_on_errors();
     }
-    errors = diag_error_count();
-    diag_flush();
-    return errors > 0;
+    if (!o.ast && !needs_analysis)
+        return 0;
+
+    program = parse(source);
+    stop_on_errors();
+    if (o.ast) {                    /* before analyze(), which adds to the tree */
+        title(&o, "Syntax tree");
+        ast_print(program);
+    }
+    if (!needs_analysis)
+        return 0;
+
+    analyze(program);
+    stop_on_errors();
+    if (o.symbols) {
+        title(&o, "Symbol tables");
+        symbols_print(program);
+    }
+    if (o.typed_ast) {
+        title(&o, "Checked tree");
+        ast_print(program);
+    }
+    fflush(stdout);
+    diag_flush();                   /* warnings */
+    if (o.check)
+        printf("%s: no errors\n", o.file);
+
+    if (!back_end_flags && !build)
+        return 0;
+    if (build && !o.backend.output)
+        o.backend.output = default_output(o.file);
+    return backend_run(program, &o.backend);
 }

@@ -22,9 +22,47 @@ If your tools are named `flex` and `bison`:
 mingw32-make FLEX=flex BISON=bison
 ```
 
+Run the tests with `mingw32-make test` (needs Python 3).
+
+## Use
+
+Desktop window, with an editor and one tab per phase:
+
+```
+python tools/krait_gui.py
+```
+
+Command line:
+
+```
+build\krait.exe --check examples\functions.py      look for errors
+build\krait.exe --tokens examples\functions.py     one phase: --tokens --ast --symbols --typed-ast
+build\krait.exe --all examples\functions.py        every phase
+build\krait.exe --help
+```
+
+## Status
+
+| Phase | State |
+|-------|-------|
+| Lexer, parser, semantic analysis, interface | done |
+| Three-address code, optimizer, x86 code, linking | not started, see the open issues |
+
+## Folders
+
+| Folder | Content |
+|--------|---------|
+| `src/common` | errors and small helpers used by every phase |
+| `src/frontend` | lexer, parser, syntax tree, symbol tables, type checker |
+| `src/backend` | entry point for the back end |
+| `tools` | the desktop window |
+| `examples` | programs to try |
+| `tests` | test programs with their expected output |
+
 ## Documents
 
 | File | Content |
 |------|---------|
 | [docs/PLAN.md](docs/PLAN.md) | Architecture, work split, order of work |
 | [docs/LANGUAGE.md](docs/LANGUAGE.md) | The language Krait accepts |
+| [docs/AST.md](docs/AST.md) | What the back end can rely on |
