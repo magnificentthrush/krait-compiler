@@ -15,9 +15,9 @@ It is written in C with Flex and Bison.
  Parser (Bison)           syntax tree
      |
      v
- Semantic analysis        symbol tables, types, checked tree      <- front end: Student 1
+ Semantic analysis        symbol tables, types, checked tree      <- front end: Yawar
  ------------------------------------------------------------------------------------
- Intermediate code        three-address code                      <- back end: Student 2
+ Intermediate code        three-address code                      <- back end: Muaz
      |
      v
  Optimizer                smaller three-address code
@@ -28,30 +28,30 @@ It is written in C with Flex and Bison.
 
 The two halves meet at one place: the **checked syntax tree**. It is described in
 `docs/AST.md`, and the back end starts from `src/backend/backend.c`. Neither
-student has to edit the other's folder.
+of us has to edit the other's folder.
 
 ## Work split
 
 | # | Issue | Owner | Rubric |
 |---|-------|-------|--------|
-| 1 | Project setup: build, layout and diagnostics | Student 1 | |
-| 2 | Lexer: tokens, indentation and lexical errors | Student 1 | Lexical 5% |
-| 3 | Parser: Bison grammar and syntax tree | Student 1 | Syntax 15% |
-| 4 | Semantic analysis: types, scopes and symbol tables | Student 1 | Semantic 15% |
-| 5 | Semantic analysis: type checking and control-flow checks | Student 1 | (with #4) |
-| 6 | Interface: command line and desktop window | Student 1 | Interface |
-| 7 | Report: front-end sections | Student 1 | Report |
-| 8 | Intermediate code: expressions and control flow | Student 2 | Intermediate 15% |
-| 9 | Intermediate code: functions, lists and classes | Student 2 | (with #8) |
-| 10 | Code optimization | Student 2 | Optimization 10% |
-| 11 | Machine code: x86 assembly generation | Student 2 | Machine code 15% |
-| 12 | Runtime library and linking to .exe | Student 2 | (with #11) |
-| 13 | Back-end tests against real Python | Student 2 | |
-| 14 | Report: back-end sections | Student 2 | Report |
+| 1 | Project setup: build, layout and diagnostics | Yawar | |
+| 2 | Lexer: tokens, indentation and lexical errors | Yawar | Lexical 5% |
+| 3 | Parser: Bison grammar and syntax tree | Yawar | Syntax 15% |
+| 4 | Semantic analysis: types, scopes and symbol tables | Yawar | Semantic 15% |
+| 5 | Semantic analysis: type checking and control-flow checks | Yawar | (with #4) |
+| 6 | Interface: command line and desktop window | Yawar | Interface |
+| 7 | Report: front-end sections | Yawar | Report |
+| 8 | Intermediate code: expressions and control flow | Muaz | Intermediate 15% |
+| 9 | Intermediate code: functions, lists and classes | Muaz | (with #8) |
+| 10 | Code optimization | Muaz | Optimization 10% |
+| 11 | Machine code: x86 assembly generation | Muaz | Machine code 15% |
+| 12 | Runtime library and linking to .exe | Muaz | (with #11) |
+| 13 | Back-end tests against real Python | Muaz | |
+| 14 | Report: back-end sections | Muaz | Report |
 | 15 | Integration, final report and demo | Both | |
 
-Student 1 is Yawar Kamal (2023763). The front end carries 35% of the marks plus
-the interface; the back end carries 40%.
+Group members: Yawar Kamal (2023763) and Muaz Nadeem (2023322). The front end
+carries 35% of the marks plus the interface; the back end carries 40%.
 
 ## Order of work
 
