@@ -1,0 +1,37 @@
+global a: int  (offset 0, 4 bytes)
+global b: int  (offset 4, 4 bytes)
+global c: int  (offset 8, 4 bytes)
+global d: int  (offset 12, 4 bytes)
+global e: int  (offset 16, 4 bytes)
+global x: float  (offset 20, 8 bytes)
+global y: float  (offset 28, 8 bytes)
+global z: float  (offset 36, 8 bytes)
+global n: int  (offset 44, 4 bytes)
+global f: float  (offset 48, 8 bytes)
+global w: int  (offset 56, 4 bytes)
+global t: str  (offset 60, 4 bytes)
+
+function <main>()
+    a = 17
+    b = -5
+    t1 = b * 2
+    t2 = a + t1
+    t3 = a - b
+    t4 = t3 // 3
+    c = t2 - t4
+    d = a % b
+    e = 2 ** 10
+    x = 2.5
+    t5 = (float) a
+    t6 = x * t5
+    y = t6 / 4.0
+    z = -y
+    n = (int) y
+    t7 = (float) a
+    f = t7 + 0.5
+    t8 = b // 2
+    t9 = b % 3
+    w = t8 + t9
+    param a
+    t = call krait_str_from_int, 1
+    return

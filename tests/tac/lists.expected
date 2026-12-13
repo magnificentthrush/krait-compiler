@@ -1,0 +1,225 @@
+global values: list[int]  (offset 0, 4 bytes)
+global zeros: list[float]  (offset 4, 4 bytes)
+global total: int  (offset 8, 4 bytes)
+global v: int  (offset 12, 4 bytes)
+global popped: int  (offset 16, 4 bytes)
+global pairs: list[Pair]  (offset 20, 4 bytes)
+global nested: list[list[int]]  (offset 24, 4 bytes)
+
+function grow(items: list[int]) -> int
+    param items
+    t1 = call krait_list_len, 1
+    param items
+    t2 = call krait_list_push, 1
+    *(t2 + 0) = t1
+    return 1
+
+function <main>()
+    param 4
+    t1 = call krait_list_new, 1
+    param t1
+    t2 = call krait_list_push, 1
+    *(t2 + 0) = 10
+    param t1
+    t3 = call krait_list_push, 1
+    *(t3 + 0) = 20
+    param t1
+    t4 = call krait_list_push, 1
+    *(t4 + 0) = 30
+    values = t1
+    param values
+    param 0
+    t5 = call krait_list_at, 2
+    *(t5 + 0) = 5
+    param values
+    param -1
+    t6 = call krait_list_at, 2
+    t7 = *(t6 + 0)
+    t8 = t7 + 7
+    *(t6 + 0) = t8
+    t9 = values
+    param values
+    t10 = call grow, 1
+    param t9
+    param t10
+    t11 = call krait_list_at, 2
+    t12 = *(t11 + 0)
+    t13 = t12 * 3
+    *(t11 + 0) = t13
+    param 8
+    t14 = call krait_list_new, 1
+    param t14
+    t15 = call krait_list_push, 1
+    *(t15 + 0) = 0.0
+    param t14
+    param 3
+    zeros = call krait_list_repeat, 2
+    param zeros
+    param 1
+    t16 = call krait_list_at, 2
+    *(t16 + 0) = 1.5
+    total = 0
+    t17 = values
+    t18 = 0
+L1:
+    param t17
+    t19 = call krait_list_len, 1
+    t20 = t18 < t19
+    ifFalse t20 goto L3
+    param t17
+    param t18
+    t21 = call krait_list_at, 2
+    v = *(t21 + 0)
+    total = total + v
+    t22 = v == 5
+    ifFalse t22 goto L4
+    param values
+    t23 = call krait_list_push, 1
+    *(t23 + 0) = 100
+L4:
+L2:
+    t18 = t18 + 1
+    goto L1
+L3:
+    param values
+    t24 = call krait_list_pop, 1
+    popped = *(t24 + 0)
+    param values
+    t25 = call krait_list_pop, 1
+    param 4
+    t26 = call krait_list_new, 1
+    param 12
+    t27 = call krait_new, 1
+    *(t27 + 0) = 1              # Pair.left
+    *(t27 + 4) = 0.5            # Pair.right
+    param t26
+    t28 = call krait_list_push, 1
+    *(t28 + 0) = t27
+    param 12
+    t29 = call krait_new, 1
+    *(t29 + 0) = 2              # Pair.left
+    *(t29 + 4) = 2.5            # Pair.right
+    param t26
+    t30 = call krait_list_push, 1
+    *(t30 + 0) = t29
+    pairs = t26
+    param pairs
+    param 1
+    t31 = call krait_list_at, 2
+    t32 = *(t31 + 0)
+    check t32
+    t33 = *(t32 + 0)            # Pair.left
+    t34 = t33 + 40
+    *(t32 + 0) = t34            # Pair.left
+    t35 = total
+    t36 = popped
+    param values
+    t37 = call krait_list_len, 1
+    param zeros
+    param 1
+    t38 = call krait_list_at, 2
+    t39 = *(t38 + 0)
+    param t35
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t36
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t37
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t39
+    call krait_print_float, 1
+    param "\n"
+    call krait_print_str, 1
+    param pairs
+    param 0
+    t40 = call krait_list_at, 2
+    t41 = *(t40 + 0)
+    check t41
+    t42 = *(t41 + 4)            # Pair.right
+    param pairs
+    param 1
+    t43 = call krait_list_at, 2
+    t44 = *(t43 + 0)
+    check t44
+    t45 = *(t44 + 4)            # Pair.right
+    t46 = t42 + t45
+    param pairs
+    param 1
+    t47 = call krait_list_at, 2
+    t48 = *(t47 + 0)
+    check t48
+    t49 = *(t48 + 0)            # Pair.left
+    param t46
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param t49
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    param 4
+    t50 = call krait_list_new, 1
+    param 4
+    t51 = call krait_list_new, 1
+    param t51
+    t52 = call krait_list_push, 1
+    *(t52 + 0) = 1
+    param t51
+    t53 = call krait_list_push, 1
+    *(t53 + 0) = 2
+    param t50
+    t54 = call krait_list_push, 1
+    *(t54 + 0) = t51
+    param 4
+    t55 = call krait_list_new, 1
+    param t55
+    t56 = call krait_list_push, 1
+    *(t56 + 0) = 3
+    param t55
+    t57 = call krait_list_push, 1
+    *(t57 + 0) = 4
+    param t50
+    t58 = call krait_list_push, 1
+    *(t58 + 0) = t55
+    nested = t50
+    param nested
+    param 0
+    t59 = call krait_list_at, 2
+    t60 = *(t59 + 0)
+    param t60
+    param 1
+    t61 = call krait_list_at, 2
+    t62 = *(t61 + 0)
+    t63 = t62 * 10
+    param nested
+    param 1
+    t64 = call krait_list_at, 2
+    t65 = *(t64 + 0)
+    param t65
+    param 0
+    t66 = call krait_list_at, 2
+    *(t66 + 0) = t63
+    param nested
+    param 1
+    t67 = call krait_list_at, 2
+    t68 = *(t67 + 0)
+    param t68
+    param 0
+    t69 = call krait_list_at, 2
+    t70 = *(t69 + 0)
+    param nested
+    t71 = call krait_list_len, 1
+    param t70
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t71
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return

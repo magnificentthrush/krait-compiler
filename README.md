@@ -36,7 +36,7 @@ Command line:
 
 ```
 build\krait.exe --check examples\functions.py      look for errors
-build\krait.exe --tokens examples\functions.py     one phase: --tokens --ast --symbols --typed-ast
+build\krait.exe --tokens examples\functions.py     one phase: --tokens --ast --symbols --typed-ast --tac --tac-opt
 build\krait.exe --all examples\functions.py        every phase
 build\krait.exe --help
 ```
@@ -46,7 +46,9 @@ build\krait.exe --help
 | Phase | State |
 |-------|-------|
 | Lexer, parser, semantic analysis, interface | done |
-| Three-address code, optimizer, x86 code, linking | not started, see [docs/HANDOFF.md](docs/HANDOFF.md) |
+| Three-address code (`--tac`) | done, format in [src/backend/tac.h](src/backend/tac.h) |
+| Optimizer (`--tac-opt`, `--no-opt`) | done |
+| x86 code, linking | not started, see [docs/HANDOFF.md](docs/HANDOFF.md) |
 
 ## Folders
 

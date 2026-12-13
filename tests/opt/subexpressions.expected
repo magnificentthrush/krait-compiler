@@ -1,0 +1,144 @@
+
+===== Three-address code =====
+
+global box: Box  (offset 0, 4 bytes)
+
+function Box.__init__(self: Box, w: float, h: float)
+    check self
+    *(self + 0) = w             # Box.w
+    check self
+    *(self + 8) = h             # Box.h
+    return
+
+function Box.area(self: Box) -> float
+    check self
+    t1 = *(self + 0)            # Box.w
+    check self
+    t2 = *(self + 8)            # Box.h
+    t3 = t1 * t2
+    check self
+    t4 = *(self + 0)            # Box.w
+    check self
+    t5 = *(self + 8)            # Box.h
+    t6 = t4 * t5
+    t7 = t3 + t6
+    return t7
+
+function Box.grow(self: Box)
+    check self
+    t1 = *(self + 0)            # Box.w
+    check self
+    t2 = *(self + 8)            # Box.h
+    t3 = t1 + t2
+    check self
+    *(self + 0) = t3            # Box.w
+    check self
+    t4 = *(self + 0)            # Box.w
+    t5 = t4 * 2.0
+    check self
+    *(self + 8) = t5            # Box.h
+    return
+
+function mix(a: int, b: int) -> int
+    local first: int  (offset 0, 4 bytes)
+    local second: int  (offset 4, 4 bytes)
+    t1 = a + b
+    t2 = a - b
+    first = t1 * t2
+    t3 = b + a
+    t4 = a - b
+    second = t3 * t4
+    t5 = first + second
+    return t5
+
+function <main>()
+    param 16
+    t1 = call krait_new, 1
+    param t1
+    param 2.0
+    param 3.0
+    call Box.__init__, 3
+    box = t1
+    check box
+    param box
+    call Box.grow, 1
+    check box
+    param box
+    t2 = call Box.area, 1
+    param 7
+    param 3
+    t3 = call mix, 2
+    param t2
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param t3
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return
+
+===== Optimized three-address code =====
+
+# 63 instructions before optimization, 47 after
+
+global box: Box  (offset 0, 4 bytes)
+
+function Box.__init__(self: Box, w: float, h: float)
+    check self
+    *(self + 0) = w             # Box.w
+    *(self + 8) = h             # Box.h
+    return
+
+function Box.area(self: Box) -> float
+    check self
+    t1 = *(self + 0)            # Box.w
+    t2 = *(self + 8)            # Box.h
+    t3 = t1 * t2
+    t4 = t3 + t3
+    return t4
+
+function Box.grow(self: Box)
+    check self
+    t1 = *(self + 0)            # Box.w
+    t2 = *(self + 8)            # Box.h
+    t3 = t1 + t2
+    *(self + 0) = t3            # Box.w
+    t4 = t3 + t3
+    *(self + 8) = t4            # Box.h
+    return
+
+function mix(a: int, b: int) -> int
+    local first: int  (offset 0, 4 bytes)
+    local second: int  (offset 4, 4 bytes)
+    t1 = a + b
+    t2 = a - b
+    first = t1 * t2
+    t3 = first + first
+    return t3
+
+function <main>()
+    param 16
+    t1 = call krait_new, 1
+    param t1
+    param 2.0
+    param 3.0
+    call Box.__init__, 3
+    box = t1
+    param t1
+    call Box.grow, 1
+    check box
+    param box
+    t2 = call Box.area, 1
+    param 7
+    param 3
+    t3 = call mix, 2
+    param t2
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param t3
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return

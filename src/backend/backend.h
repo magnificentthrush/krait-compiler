@@ -8,9 +8,11 @@
 typedef struct BackendOptions {
     bool show_tac;              /* --tac */
     bool show_optimized;        /* --tac-opt */
+    bool no_opt;                /* --no-opt: leave the three-address code as generated */
     bool show_asm;              /* --asm */
     const char *output;         /* .exe to write, or NULL to only print */
     bool run;                   /* run the .exe afterwards */
+    bool titles;                /* several phases are shown: print a title above each */
 } BackendOptions;
 
 /* Returned until the back end exists. */

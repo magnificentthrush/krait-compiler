@@ -1,0 +1,119 @@
+global name: str  (offset 0, 4 bytes)
+global greeting: str  (offset 4, 4 bytes)
+global first: str  (offset 8, 4 bytes)
+global last: str  (offset 12, 4 bytes)
+global size: int  (offset 16, 4 bytes)
+global ordered: bool  (offset 20, 4 bytes)
+global same: bool  (offset 24, 4 bytes)
+global text: str  (offset 28, 4 bytes)
+global number: int  (offset 32, 4 bytes)
+global ratio: float  (offset 36, 8 bytes)
+global empty: bool  (offset 44, 4 bytes)
+
+function <main>()
+    name = "krait"
+    param "hi "
+    param name
+    t1 = call krait_str_concat, 2
+    param t1
+    param "!"
+    greeting = call krait_str_concat, 2
+    param name
+    param 0
+    first = call krait_str_index, 2
+    param name
+    param -1
+    last = call krait_str_index, 2
+    param greeting
+    size = call krait_str_len, 1
+    param "apple"
+    param "banana"
+    t2 = call krait_str_compare, 2
+    ordered = t2 < 0
+    param name
+    param "krait"
+    t3 = call krait_str_compare, 2
+    same = t3 == 0
+    param 3.5
+    t4 = call krait_str_from_float, 1
+    param t4
+    param " "
+    t5 = call krait_str_concat, 2
+    param 1
+    t6 = call krait_str_from_bool, 1
+    param t5
+    param t6
+    t7 = call krait_str_concat, 2
+    param t7
+    param " "
+    t8 = call krait_str_concat, 2
+    param -12
+    t9 = call krait_str_from_int, 1
+    param t8
+    param t9
+    text = call krait_str_concat, 2
+    param "42"
+    t10 = call krait_int_from_str, 1
+    number = t10 + 1
+    param "2.5"
+    t11 = call krait_float_from_str, 1
+    ratio = t11 * 2.0
+    param ""
+    t12 = call krait_str_len, 1
+    empty = t12 != 0
+    param greeting
+    call krait_print_str, 1
+    param "|"
+    call krait_print_str, 1
+    param first
+    call krait_print_str, 1
+    param "|"
+    call krait_print_str, 1
+    param last
+    call krait_print_str, 1
+    param "|"
+    call krait_print_str, 1
+    param size
+    call krait_print_int, 1
+    param "|"
+    call krait_print_str, 1
+    param ordered
+    call krait_print_bool, 1
+    param "|"
+    call krait_print_str, 1
+    param same
+    call krait_print_bool, 1
+    param "\n"
+    call krait_print_str, 1
+    param text
+    call krait_print_str, 1
+    param " "
+    call krait_print_str, 1
+    param number
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param ratio
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param empty
+    call krait_print_bool, 1
+    param ""
+    call krait_print_str, 1
+    param "done"
+    call krait_print_str, 1
+    param "\n"
+    call krait_print_str, 1
+    param name
+    param "python"
+    t13 = call krait_str_compare, 2
+    t14 = t13 != 0
+    ifFalse t14 goto L1
+    if empty goto L1
+    param "not empty"
+    call krait_print_str, 1
+    param "\n"
+    call krait_print_str, 1
+L1:
+    return

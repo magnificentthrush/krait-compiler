@@ -1,0 +1,131 @@
+
+===== Three-address code =====
+
+global total: int  (offset 0, 4 bytes)
+global before: int  (offset 4, 4 bytes)
+global after: int  (offset 8, 4 bytes)
+global again: int  (offset 12, 4 bytes)
+global c: Counter  (offset 16, 4 bytes)
+global x: int  (offset 20, 4 bytes)
+global y: int  (offset 24, 4 bytes)
+
+function Counter.__init__(self: Counter)
+    check self
+    *(self + 0) = 0             # Counter.value
+    return
+
+function add(n: int) -> int
+    total = total + n
+    return total
+
+function step(c: Counter)
+    check c
+    t1 = *(c + 0)               # Counter.value
+    t2 = t1 + 1
+    *(c + 0) = t2               # Counter.value
+    return
+
+function <main>()
+    total = 10
+    before = total
+    param 5
+    after = call add, 1
+    again = total + total
+    param 4
+    t1 = call krait_new, 1
+    param t1
+    call Counter.__init__, 1
+    c = t1
+    check c
+    x = *(c + 0)                # Counter.value
+    param c
+    call step, 1
+    check c
+    y = *(c + 0)                # Counter.value
+    param before
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param after
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param again
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param x
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param y
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return
+
+===== Optimized three-address code =====
+
+# 47 instructions before optimization, 46 after
+
+global total: int  (offset 0, 4 bytes)
+global before: int  (offset 4, 4 bytes)
+global after: int  (offset 8, 4 bytes)
+global again: int  (offset 12, 4 bytes)
+global c: Counter  (offset 16, 4 bytes)
+global x: int  (offset 20, 4 bytes)
+global y: int  (offset 24, 4 bytes)
+
+function Counter.__init__(self: Counter)
+    check self
+    *(self + 0) = 0             # Counter.value
+    return
+
+function add(n: int) -> int
+    total = total + n
+    return total
+
+function step(c: Counter)
+    check c
+    t1 = *(c + 0)               # Counter.value
+    t2 = t1 + 1
+    *(c + 0) = t2               # Counter.value
+    return
+
+function <main>()
+    total = 10
+    before = 10
+    param 5
+    after = call add, 1
+    again = total + total
+    param 4
+    t1 = call krait_new, 1
+    param t1
+    call Counter.__init__, 1
+    c = t1
+    x = *(t1 + 0)               # Counter.value
+    param t1
+    call step, 1
+    check c
+    y = *(c + 0)                # Counter.value
+    param before
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param after
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param again
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param x
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param y
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return

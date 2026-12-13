@@ -28,6 +28,7 @@ static const char usage[] =
     "  -o FILE       choose the name of the .exe\n"
     "  --run         compile, then run the program\n"
     "  --check       only look for errors\n"
+    "  --no-opt      do not optimize the three-address code\n"
     "\n"
     "  --help, --version\n"
     "\n"
@@ -62,6 +63,7 @@ static Options read_options(int argc, char **argv)
             {"--tac-opt", &o.backend.show_optimized, true},
             {"--asm", &o.backend.show_asm, true},
             {"--check", &o.check, false},      {"--run", &o.backend.run, false},
+            {"--no-opt", &o.backend.no_opt, false},
         };
         for (size_t f = 0; f < sizeof flags / sizeof flags[0]; f++) {
             if (strcmp(arg, flags[f].name) == 0 || (all && flags[f].in_all)) {
@@ -130,12 +132,16 @@ static char *default_output(const char *file)
     return format("%.*s.exe", (int)len, file);
 }
 
+static bool several_phases(const Options *o)
+{
+    return o->tokens + o->ast + o->symbols + o->typed_ast + o->backend.show_tac +
+           o->backend.show_optimized + o->backend.show_asm > 1;
+}
+
 /* Title above each phase, only needed when several are shown. */
 static void title(const Options *o, const char *text)
 {
-    int shown = o->tokens + o->ast + o->symbols + o->typed_ast + o->backend.show_tac +
-                o->backend.show_optimized + o->backend.show_asm;
-    if (shown > 1)
+    if (several_phases(o))
         printf("\n===== %s =====\n\n", text);
 }
 
@@ -199,5 +205,6 @@ int main(int argc, char **argv)
         return 0;
     if (build && !o.backend.output)
         o.backend.output = default_output(o.file);
+    o.backend.titles = several_phases(&o);
     return backend_run(program, &o.backend);
 }
