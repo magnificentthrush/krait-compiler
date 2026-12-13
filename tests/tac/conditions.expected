@@ -1,0 +1,78 @@
+global a: int  (offset 0, 4 bytes)
+global b: int  (offset 4, 4 bytes)
+global ok: bool  (offset 8, 4 bytes)
+global both: bool  (offset 12, 4 bytes)
+global either: bool  (offset 16, 4 bytes)
+global neither: bool  (offset 20, 4 bytes)
+global flag: bool  (offset 24, 4 bytes)
+global ratio: float  (offset 28, 8 bytes)
+
+function <main>()
+    a = 3
+    b = 7
+    ok = a < b
+    t2 = a < b
+    ifFalse t2 goto L1
+    t3 = b < 10
+    ifFalse t3 goto L1
+    t1 = 1
+    goto L2
+L1:
+    t1 = 0
+L2:
+    both = t1
+    t5 = a > b
+    if t5 goto L5
+    t6 = b == 7
+    ifFalse t6 goto L3
+L5:
+    t4 = 1
+    goto L4
+L3:
+    t4 = 0
+L4:
+    either = t4
+    t8 = a == b
+    if t8 goto L6
+    t9 = b == 0
+    if t9 goto L6
+    t7 = 1
+    goto L7
+L6:
+    t7 = 0
+L7:
+    neither = t7
+    flag = a != 0
+    ratio = 0.0
+    t10 = a != 0
+    ifFalse t10 goto L8
+    t11 = (float) b
+    t12 = (float) a
+    t13 = t11 / t12
+    t14 = t13 > 2.0
+    ifFalse t14 goto L8
+    t15 = (float) b
+    t16 = (float) a
+    ratio = t15 / t16
+L8:
+    ifFalse ok goto L10
+    t17 = a >= b
+    ifFalse t17 goto L9
+L10:
+    a = 0
+    goto L11
+L9:
+    t18 = a == 3
+    ifFalse t18 goto L12
+    t19 = b > 5
+    if t19 goto L13
+    t20 = b < -5
+    ifFalse t20 goto L12
+L13:
+    a = 1
+    goto L14
+L12:
+    a = 2
+L14:
+L11:
+    return

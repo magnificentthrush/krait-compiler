@@ -130,12 +130,16 @@ static char *default_output(const char *file)
     return format("%.*s.exe", (int)len, file);
 }
 
+static bool several_phases(const Options *o)
+{
+    return o->tokens + o->ast + o->symbols + o->typed_ast + o->backend.show_tac +
+           o->backend.show_optimized + o->backend.show_asm > 1;
+}
+
 /* Title above each phase, only needed when several are shown. */
 static void title(const Options *o, const char *text)
 {
-    int shown = o->tokens + o->ast + o->symbols + o->typed_ast + o->backend.show_tac +
-                o->backend.show_optimized + o->backend.show_asm;
-    if (shown > 1)
+    if (several_phases(o))
         printf("\n===== %s =====\n\n", text);
 }
 
@@ -199,5 +203,6 @@ int main(int argc, char **argv)
         return 0;
     if (build && !o.backend.output)
         o.backend.output = default_output(o.file);
+    o.backend.titles = several_phases(&o);
     return backend_run(program, &o.backend);
 }

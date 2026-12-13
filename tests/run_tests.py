@@ -23,7 +23,19 @@ PHASES = {
     "parser": ["--ast"],
     "symbols": ["--symbols"],
     "semantic": ["--typed-ast"],
+    "tac": ["--tac"],
 }
+INTERPRETER = os.path.join(ROOT, "tests", "tac_interpreter.py")
+
+# Prints the globals of a Python program the way tac_interpreter.py --globals does.
+PYTHON_GLOBALS = """
+import runpy, sys
+values = runpy.run_path(sys.argv[1], run_name="__main__")
+for name in sys.argv[2:]:
+    if name in values:
+        v = values[name]
+        print(name, "=", repr(v) if isinstance(v, (str, float)) else v)
+"""
 
 
 def run(command):
@@ -57,6 +69,34 @@ def check_expected(path, flags, update):
     return None
 
 
+def run_tac(path, flags, *interpreter_flags):
+    """Compile to three-address code and run it. Returns (problem, output)."""
+    code, tac = run([KRAIT, *flags, path])
+    if code:
+        return f"krait {' '.join(flags)} failed with exit code {code}\n{tac}", None
+    result = subprocess.run([sys.executable, INTERPRETER, *interpreter_flags, "-"], cwd=ROOT,
+                            input=tac, capture_output=True, text=True)
+    if result.returncode:
+        return f"the three-address code failed\n{result.stdout}{result.stderr}", None
+    return None, result.stdout
+
+
+def check_tac_globals(path):
+    """The globals after running the three-address code are those Python gets."""
+    problem, output = run_tac(path, ["--tac"], "--globals")
+    if problem:
+        return problem
+    lines = output.splitlines()
+    names = [line.split(" = ")[0] for line in lines]
+    result = subprocess.run([sys.executable, "-c", PYTHON_GLOBALS, path, *names], cwd=ROOT,
+                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    python = result.stdout.splitlines()
+    kept = [line for line in lines if line.split(" = ")[0] in {p.split(" = ")[0] for p in python}]
+    if kept != python:
+        return "globals differ\n--- Python\n" + "\n".join(python) + "\n--- three-address code\n" + "\n".join(kept)
+    return None
+
+
 def check_is_python(path):
     result = subprocess.run([sys.executable, path], cwd=ROOT, capture_output=True, text=True,
                             stdin=subprocess.DEVNULL)
@@ -75,7 +115,9 @@ def main():
     for path in programs("examples"):
         code, output = run([KRAIT, "--typed-ast", path])
         checks.append((path, f"Krait rejects this program\n{output}" if code else None))
-    for path in programs("examples") + programs("tests", "semantic"):
+    for path in programs("tests", "tac"):
+        checks.append((path + " (run)", check_tac_globals(path)))
+    for path in programs("examples") + programs("tests", "semantic") + programs("tests", "tac"):
         if not os.path.basename(path).startswith("bad_"):
             checks.append((path + " (Python)", check_is_python(path)))
 
