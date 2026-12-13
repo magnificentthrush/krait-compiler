@@ -211,4 +211,10 @@ bool tac_has_effect(const TacInstr *in);
 void tac_print(const TacProgram *tac);
 int tac_count(const TacProgram *tac);               /* instructions, without labels */
 
+/* ---- optimize.c ---------------------------------------------------------- */
+
+/* Improve the code in place, in the same format. The program prints the same
+ * with or without it. Off with --no-opt. */
+void tac_optimize(TacProgram *tac);
+
 #endif

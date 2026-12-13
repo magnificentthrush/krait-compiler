@@ -1,0 +1,47 @@
+
+===== Three-address code =====
+
+function spread(a: int, b: int) -> int
+    local x: int  (offset 0, 4 bytes)
+    local y: int  (offset 4, 4 bytes)
+    local z: int  (offset 8, 4 bytes)
+    local w: int  (offset 12, 4 bytes)
+    x = a
+    y = x
+    z = y + b
+    w = z
+    t1 = w * y
+    return t1
+
+function <main>()
+    param 3
+    param 4
+    t1 = call spread, 2
+    param t1
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return
+
+===== Optimized three-address code =====
+
+# 14 instructions before optimization, 11 after
+
+function spread(a: int, b: int) -> int
+    local x: int  (offset 0, 4 bytes)
+    local y: int  (offset 4, 4 bytes)
+    local z: int  (offset 8, 4 bytes)
+    local w: int  (offset 12, 4 bytes)
+    z = a + b
+    t1 = z * a
+    return t1
+
+function <main>()
+    param 3
+    param 4
+    t1 = call spread, 2
+    param t1
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return

@@ -1,0 +1,116 @@
+
+===== Three-address code =====
+
+function simplify(x: int, f: float) -> float
+    local a: int  (offset 0, 4 bytes)
+    local b: int  (offset 4, 4 bytes)
+    local c: int  (offset 8, 4 bytes)
+    local d: int  (offset 12, 4 bytes)
+    local e: int  (offset 16, 4 bytes)
+    local g: float  (offset 20, 8 bytes)
+    local h: int  (offset 28, 4 bytes)
+    a = x + 0
+    b = 1 * a
+    c = b * 2
+    d = c ** 2
+    t1 = d - d
+    t2 = x // 1
+    t3 = t1 + t2
+    t4 = x % 1
+    e = t3 + t4
+    t5 = f * 1.0
+    t6 = f ** 2.0
+    t7 = t5 + t6
+    t8 = t7 + f
+    g = t8 - 0.0
+    h = 0 - x
+    t9 = a + b
+    t10 = t9 + c
+    t11 = t10 + d
+    t12 = t11 + e
+    t13 = t12 + h
+    t14 = (float) t13
+    t15 = t14 + g
+    return t15
+
+function kept(f: float) -> float
+    t1 = f + 0.0
+    t2 = f * 0.0
+    t3 = t1 + t2
+    return t3
+
+function <main>()
+    param 5
+    param 1.5
+    t1 = call simplify, 2
+    param -0.0
+    t2 = call kept, 1
+    param 2.0
+    t3 = call kept, 1
+    param t1
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param t2
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param t3
+    call krait_print_float, 1
+    param "\n"
+    call krait_print_str, 1
+    return
+
+===== Optimized three-address code =====
+
+# 47 instructions before optimization, 37 after
+
+function simplify(x: int, f: float) -> float
+    local a: int  (offset 0, 4 bytes)
+    local b: int  (offset 4, 4 bytes)
+    local c: int  (offset 8, 4 bytes)
+    local d: int  (offset 12, 4 bytes)
+    local e: int  (offset 16, 4 bytes)
+    local g: float  (offset 20, 8 bytes)
+    local h: int  (offset 28, 4 bytes)
+    c = x + x
+    d = c * c
+    t1 = f * f
+    t2 = f + t1
+    t3 = t2 + f
+    h = -x
+    t4 = c + c
+    t5 = t4 + d
+    t6 = t5 + x
+    t7 = t6 + h
+    t8 = (float) t7
+    t9 = t8 + t3
+    return t9
+
+function kept(f: float) -> float
+    t1 = f + 0.0
+    t2 = f * 0.0
+    t3 = t1 + t2
+    return t3
+
+function <main>()
+    param 5
+    param 1.5
+    t1 = call simplify, 2
+    param -0.0
+    t2 = call kept, 1
+    param 2.0
+    t3 = call kept, 1
+    param t1
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param t2
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param t3
+    call krait_print_float, 1
+    param "\n"
+    call krait_print_str, 1
+    return

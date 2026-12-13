@@ -24,6 +24,7 @@ PHASES = {
     "symbols": ["--symbols"],
     "semantic": ["--typed-ast"],
     "tac": ["--tac"],
+    "opt": ["--tac", "--tac-opt"],          # each optimization, before and after
 }
 INTERPRETER = os.path.join(ROOT, "tests", "tac_interpreter.py")
 
@@ -71,9 +72,11 @@ def check_expected(path, flags, update):
 
 def run_tac(path, flags, *interpreter_flags):
     """Compile to three-address code and run it. Returns (problem, output)."""
-    code, tac = run([KRAIT, *flags, path])
-    if code:
-        return f"krait {' '.join(flags)} failed with exit code {code}\n{tac}", None
+    result = subprocess.run([KRAIT, *flags, path], cwd=ROOT, capture_output=True, text=True,
+                            stdin=subprocess.DEVNULL)
+    tac = result.stdout             # warnings go to stderr
+    if result.returncode:
+        return f"krait {' '.join(flags)} failed with exit code {result.returncode}\n{tac}{result.stderr}", None
     result = subprocess.run([sys.executable, INTERPRETER, *interpreter_flags, "-"], cwd=ROOT,
                             input=tac, capture_output=True, text=True)
     if result.returncode:
@@ -119,9 +122,12 @@ def main():
     for path in programs("examples"):
         code, output = run([KRAIT, "--typed-ast", path])
         checks.append((path, f"Krait rejects this program\n{output}" if code else None))
-    for path in programs("examples") + programs("tests", "tac"):
+    back_end = programs("examples") + programs("tests", "tac") + programs("tests", "opt")
+    for path in back_end:
         checks.append((path + " (--tac)", check_tac_runs(path, ["--tac"])))
-    for path in programs("examples") + programs("tests", "semantic") + programs("tests", "tac"):
+        checks.append((path + " (--tac-opt)", check_tac_runs(path, ["--tac-opt"])))
+    for path in programs("examples") + programs("tests", "semantic") + programs("tests", "tac") + \
+            programs("tests", "opt"):
         if not os.path.basename(path).startswith("bad_"):
             checks.append((path + " (Python)", check_is_python(path)))
 

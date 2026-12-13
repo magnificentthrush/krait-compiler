@@ -1,0 +1,194 @@
+
+===== Three-address code =====
+
+global DEBUG: bool  (offset 0, 4 bytes)
+
+function sign(n: int) -> int
+    local unused: int  (offset 0, 4 bytes)
+    unused = n * 100
+    t1 = n > 0
+    ifFalse t1 goto L1
+    return 1
+    param "never"
+    call krait_print_str, 1
+    param "\n"
+    call krait_print_str, 1
+    goto L2
+L1:
+    t2 = n < 0
+    ifFalse t2 goto L3
+    return -1
+L3:
+L2:
+L4:
+    goto L5
+    n = n + 1
+    goto L4
+L5:
+    return 0
+
+function first_even(items: list[int]) -> int
+    local item: int  (offset 0, 4 bytes)
+    t1 = items
+    t2 = 0
+L6:
+    param t1
+    t3 = call krait_list_len, 1
+    t4 = t2 < t3
+    ifFalse t4 goto L8
+    param t1
+    param t2
+    t5 = call krait_list_at, 2
+    item = *(t5 + 0)
+    t6 = item % 2
+    t7 = t6 == 0
+    ifFalse t7 goto L9
+    return item
+    goto L10
+L9:
+    goto L7
+L10:
+L7:
+    t2 = t2 + 1
+    goto L6
+L8:
+    return -1
+
+function <main>()
+    DEBUG = 0
+    ifFalse DEBUG goto L11
+    param 3
+    t1 = call sign, 1
+    t2 = t1 > 0
+    ifFalse t2 goto L11
+    param "debug"
+    call krait_print_str, 1
+    param "\n"
+    call krait_print_str, 1
+L11:
+    param 5
+    t3 = call sign, 1
+    param -5
+    t4 = call sign, 1
+    param 0
+    t5 = call sign, 1
+    param 4
+    t6 = call krait_list_new, 1
+    param t6
+    t7 = call krait_list_push, 1
+    *(t7 + 0) = 3
+    param t6
+    t8 = call krait_list_push, 1
+    *(t8 + 0) = 5
+    param t6
+    t9 = call krait_list_push, 1
+    *(t9 + 0) = 8
+    param t6
+    t10 = call krait_list_push, 1
+    *(t10 + 0) = 9
+    param t6
+    t11 = call first_even, 1
+    param t3
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t4
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t5
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t11
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return
+
+===== Optimized three-address code =====
+
+# 84 instructions before optimization, 64 after
+
+global DEBUG: bool  (offset 0, 4 bytes)
+
+function sign(n: int) -> int
+    local unused: int  (offset 0, 4 bytes)
+    t1 = n > 0
+    ifFalse t1 goto L1
+    return 1
+L1:
+    t2 = n < 0
+    ifFalse t2 goto L5
+    return -1
+L5:
+    return 0
+
+function first_even(items: list[int]) -> int
+    local item: int  (offset 0, 4 bytes)
+    t1 = items
+    t2 = 0
+L6:
+    param t1
+    t3 = call krait_list_len, 1
+    t4 = t2 < t3
+    ifFalse t4 goto L8
+    param t1
+    param t2
+    t5 = call krait_list_at, 2
+    item = *(t5 + 0)
+    t6 = item % 2
+    t7 = t6 == 0
+    ifFalse t7 goto L7
+    return item
+L7:
+    t2 = t2 + 1
+    goto L6
+L8:
+    return -1
+
+function <main>()
+    DEBUG = 0
+    param 5
+    t1 = call sign, 1
+    param -5
+    t2 = call sign, 1
+    param 0
+    t3 = call sign, 1
+    param 4
+    t4 = call krait_list_new, 1
+    param t4
+    t5 = call krait_list_push, 1
+    *(t5 + 0) = 3
+    param t4
+    t6 = call krait_list_push, 1
+    *(t6 + 0) = 5
+    param t4
+    t7 = call krait_list_push, 1
+    *(t7 + 0) = 8
+    param t4
+    t8 = call krait_list_push, 1
+    *(t8 + 0) = 9
+    param t4
+    t9 = call first_even, 1
+    param t1
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t2
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t3
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t9
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return
+tests/opt/dead.py:9:9: warning: this code can never run
+    9 |         print("never")
+      |         ^
+0 errors, 1 warning

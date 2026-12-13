@@ -1,0 +1,150 @@
+
+===== Three-address code =====
+
+global width: int  (offset 0, 4 bytes)
+global height: int  (offset 4, 4 bytes)
+global area: int  (offset 8, 4 bytes)
+global floor: int  (offset 12, 4 bytes)
+global rest: int  (offset 16, 4 bytes)
+global big: int  (offset 20, 4 bytes)
+global half: float  (offset 24, 8 bytes)
+global fdiv: float  (offset 32, 8 bytes)
+global fmod: float  (offset 40, 8 bytes)
+global small: bool  (offset 48, 4 bytes)
+global count: int  (offset 52, 4 bytes)
+
+function <main>()
+    width = 6
+    t1 = width * 2
+    height = t1 + 1
+    area = width * height
+    floor = -7 // 2
+    rest = -7 % 3
+    big = 2 ** 10
+    half = 7.0 / 2.0
+    fdiv = -7.5 // 2.0
+    fmod = -7.5 % 2.0
+    t3 = width < height
+    ifFalse t3 goto L1
+    t4 = area == 0
+    if t4 goto L1
+    t2 = 1
+    goto L2
+L1:
+    t2 = 0
+L2:
+    small = t2
+    t5 = (int) 9.99
+    t6 = (int) -9.99
+    count = t5 + t6
+    param height
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param area
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param floor
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param rest
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param big
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param half
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param fdiv
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param fmod
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param small
+    call krait_print_bool, 1
+    param " "
+    call krait_print_str, 1
+    param count
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return
+
+===== Optimized three-address code =====
+
+# 62 instructions before optimization, 52 after
+
+global width: int  (offset 0, 4 bytes)
+global height: int  (offset 4, 4 bytes)
+global area: int  (offset 8, 4 bytes)
+global floor: int  (offset 12, 4 bytes)
+global rest: int  (offset 16, 4 bytes)
+global big: int  (offset 20, 4 bytes)
+global half: float  (offset 24, 8 bytes)
+global fdiv: float  (offset 32, 8 bytes)
+global fmod: float  (offset 40, 8 bytes)
+global small: bool  (offset 48, 4 bytes)
+global count: int  (offset 52, 4 bytes)
+
+function <main>()
+    width = 6
+    height = 13
+    area = 78
+    floor = -4
+    rest = 2
+    big = 1024
+    half = 3.5
+    fdiv = -4.0
+    fmod = 0.5
+    small = 1
+    count = 0
+    param 13
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param area
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param floor
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param rest
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param big
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param half
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param fdiv
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param fmod
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param small
+    call krait_print_bool, 1
+    param " "
+    call krait_print_str, 1
+    param count
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return

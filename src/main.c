@@ -28,6 +28,7 @@ static const char usage[] =
     "  -o FILE       choose the name of the .exe\n"
     "  --run         compile, then run the program\n"
     "  --check       only look for errors\n"
+    "  --no-opt      do not optimize the three-address code\n"
     "\n"
     "  --help, --version\n"
     "\n"
@@ -62,6 +63,7 @@ static Options read_options(int argc, char **argv)
             {"--tac-opt", &o.backend.show_optimized, true},
             {"--asm", &o.backend.show_asm, true},
             {"--check", &o.check, false},      {"--run", &o.backend.run, false},
+            {"--no-opt", &o.backend.no_opt, false},
         };
         for (size_t f = 0; f < sizeof flags / sizeof flags[0]; f++) {
             if (strcmp(arg, flags[f].name) == 0 || (all && flags[f].in_all)) {
