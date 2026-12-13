@@ -383,6 +383,7 @@ Build:
   -o FILE       choose the name of the .exe
   --run         compile, then run the program
   --check       only look for errors
+  --no-opt      do not optimize the three-address code
 
   --help, --version
 
