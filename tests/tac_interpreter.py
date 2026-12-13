@@ -1,7 +1,7 @@
 """Run three-address code, as printed by krait --tac or --tac-opt.
 
     python tests/tac_interpreter.py program.tac             run it
-    python tests/tac_interpreter.py --globals program.tac   run it, then show the globals
+    python tests/tac_interpreter.py --globals program.tac   run it, then a line "=====" and the globals
     krait --tac program.py | python tests/tac_interpreter.py -
 
 The tests use it to check that the code does what Python does, before there is
@@ -404,6 +404,7 @@ def main():
         print(f"error: {error}", file=sys.stderr)
         sys.exit(1)
     if globals_wanted:
+        sys.stdout.write("\n=====\n")
         show_globals(program, sys.stdout)
 
 

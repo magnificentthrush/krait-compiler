@@ -1,0 +1,113 @@
+global counter: int  (offset 0, 4 bytes)
+global a: int  (offset 4, 4 bytes)
+global b: int  (offset 8, 4 bytes)
+
+function bump(n: int) -> int
+    counter = counter + n
+    return counter
+
+function nothing()
+    return
+
+function power(base: float, exp: int) -> float
+    local result: float  (offset 0, 8 bytes)
+    local _: int  (offset 8, 4 bytes)
+    result = 1.0
+    t1 = 0
+    t3 = exp
+L1:
+    t2 = t1 < t3
+    ifFalse t2 goto L3
+    _ = t1
+    result = result * base
+L2:
+    t1 = t1 + 1
+    goto L1
+L3:
+    return result
+
+function <main>()
+    counter = 0
+    t1 = counter
+    param 5
+    t2 = call bump, 1
+    a = t1 + t2
+    param 1
+    t3 = call bump, 1
+    b = t3 + counter
+    t4 = counter
+    param 2
+    t5 = call bump, 1
+    counter = t4 + t5
+    call nothing, 0
+    t6 = a
+    t7 = b
+    t8 = counter
+    param 1.5
+    param 3
+    t9 = call power, 2
+    param t6
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t7
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t8
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t9
+    call krait_print_float, 1
+    param "\n"
+    call krait_print_str, 1
+    t10 = -7
+    t11 = -7 < 0
+    ifFalse t11 goto L4
+    t10 = --7
+L4:
+    t12 = 2.5
+    t13 = 2.5 < 0.0
+    ifFalse t13 goto L5
+    t12 = -2.5
+L5:
+    t14 = 3
+    t15 = -4 < 3
+    ifFalse t15 goto L6
+    t14 = -4
+L6:
+    t16 = 2.5
+    t17 = 1.0 > 2.5
+    ifFalse t17 goto L7
+    t16 = 1.0
+L7:
+    t18 = counter
+    param 1
+    t19 = call bump, 1
+    t20 = t18
+    t21 = t19 < t18
+    ifFalse t21 goto L8
+    t20 = t19
+L8:
+    param t10
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t12
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param t14
+    call krait_print_int, 1
+    param " "
+    call krait_print_str, 1
+    param t16
+    call krait_print_float, 1
+    param " "
+    call krait_print_str, 1
+    param t20
+    call krait_print_int, 1
+    param "\n"
+    call krait_print_str, 1
+    return
