@@ -15,9 +15,6 @@ typedef struct BackendOptions {
     bool titles;                /* several phases are shown: print a title above each */
 } BackendOptions;
 
-/* Returned until the back end exists. */
-#define BACKEND_MISSING 3
-
 /* The program has passed every check; docs/AST.md lists what it guarantees.
  * Returns the exit code for krait, 0 for success. */
 int backend_run(const Program *program, const BackendOptions *options);

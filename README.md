@@ -35,9 +35,11 @@ python tools/krait_gui.py
 Command line:
 
 ```
-build\krait.exe --check examples\functions.py      look for errors
-build\krait.exe --tokens examples\functions.py     one phase: --tokens --ast --symbols --typed-ast --tac --tac-opt
-build\krait.exe --all examples\functions.py        every phase
+build\krait.exe examples\functions.py             compile to examples\functions.exe
+build\krait.exe --run examples\functions.py       compile, then run it
+build\krait.exe --check examples\functions.py     look for errors
+build\krait.exe --tokens examples\functions.py    one phase: --tokens --ast --symbols --typed-ast --tac --tac-opt --asm
+build\krait.exe --all examples\functions.py       every phase
 build\krait.exe --help
 ```
 
@@ -48,7 +50,7 @@ build\krait.exe --help
 | Lexer, parser, semantic analysis, interface | done |
 | Three-address code (`--tac`) | done, format in [src/backend/tac.h](src/backend/tac.h) |
 | Optimizer (`--tac-opt`, `--no-opt`) | done |
-| x86 code, linking | not started, see [docs/HANDOFF.md](docs/HANDOFF.md) |
+| x86 code (`--asm`), runtime library, linking (`-o`, `--run`) | done |
 
 ## Folders
 
@@ -56,7 +58,8 @@ build\krait.exe --help
 |--------|---------|
 | `src/common` | errors and small helpers used by every phase |
 | `src/frontend` | lexer, parser, syntax tree, symbol tables, type checker |
-| `src/backend` | entry point for the back end |
+| `src/backend` | three-address code, optimizer, x86 code and linking |
+| `runtime` | the runtime library linked into every compiled program |
 | `tools` | the desktop window |
 | `examples` | programs to try |
 | `tests` | test programs with their expected output |
@@ -70,3 +73,5 @@ build\krait.exe --help
 | [docs/LANGUAGE.md](docs/LANGUAGE.md) | The language Krait accepts |
 | [docs/AST.md](docs/AST.md) | What the back end can rely on |
 | [docs/report/front-end.md](docs/report/front-end.md) | Report: front-end sections |
+| [docs/report/intermediate-code.md](docs/report/intermediate-code.md) | Report: intermediate code and optimization |
+| [docs/report/machine-code.md](docs/report/machine-code.md) | Report: machine code |

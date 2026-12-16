@@ -178,14 +178,14 @@ Write `docs/report/machine-code.md`, using `docs/report/front-end.md` as the mod
 
 **Muaz**
 
-- [ ] `--tac` and `--tac-opt` work for every example
-- [ ] `docs/report/intermediate-code.md` covers report items 5 and 6
-- [ ] Issues 8, 9, 10 and 14 are closed
+- [x] `--tac` and `--tac-opt` work for every example
+- [x] `docs/report/intermediate-code.md` covers report items 5 and 6
+- [x] Issues 8, 9, 10 and 14 are closed
 
 **Bilal**
 
-- [ ] `--asm` works for every example
-- [ ] Every program in `examples/` compiles to an `.exe` and prints the same as Python, with and
+- [x] `--asm` works for every example
+- [x] Every program in `examples/` compiles to an `.exe` and prints the same as Python, with and
       without the optimizer
-- [ ] `docs/report/machine-code.md` covers report item 7
-- [ ] Issues 11, 12, 13 and 16 are closed
+- [x] `docs/report/machine-code.md` covers report item 7
+- [ ] Issues 11, 12, 13 and 16 are closed (when this branch is merged)
