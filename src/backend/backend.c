@@ -1,10 +1,11 @@
-/* Entry point of the back end: three-address code and the optimizer, then
- * (later) x86 and linking. */
+/* Entry point of the back end: three-address code and the optimizer (Muaz),
+ * then x86, linking and running (Bilal). */
 #include "backend.h"
 
 #include <stdio.h>
 
 #include "tac.h"
+#include "x86.h"
 
 static void title(const BackendOptions *options, const char *text)
 {
@@ -32,7 +33,18 @@ int backend_run(const Program *program, const BackendOptions *options)
     if (!options->show_asm && !options->output)
         return 0;
 
-    fflush(stdout);
-    fprintf(stderr, "krait: the program has no errors, but code generation is not finished yet\n");
-    return BACKEND_MISSING;
+    char *assembly = x86_generate(tac);
+    if (options->show_asm) {
+        title(options, "x86 assembly");
+        fputs(assembly, stdout);
+    }
+    if (!options->output)
+        return 0;
+    if (!x86_link(assembly, options->output))
+        return 1;
+    if (!options->run)
+        return 0;
+    if (options->titles)
+        title(options, "Running the program");
+    return x86_run(options->output);
 }
