@@ -9,6 +9,10 @@ and all others must be accepted with exit code 0.
 
 Every program Krait accepts must also be a valid Python program, so accepted
 programs are run with Python too.
+
+The back end is checked by running programs: their three-address code in
+tests/tac_interpreter.py, and the .exe that krait builds. Both must print what
+Python prints. A program NAME.py reads its input from NAME.txt, if there is one.
 """
 import glob
 import os
@@ -27,6 +31,7 @@ PHASES = {
     "opt": ["--tac", "--tac-opt"],          # each optimization, before and after
 }
 INTERPRETER = os.path.join(ROOT, "tests", "tac_interpreter.py")
+EXE_FOLDER = os.path.join(ROOT, "build", "test-exe")
 
 # Runs a Python program, then prints its globals the way tac_interpreter.py --globals does.
 PYTHON_GLOBALS = """
@@ -104,6 +109,34 @@ def check_tac_runs(path, flags):
     return None
 
 
+def stdin_for(path):
+    """NAME.txt is the input of NAME.py."""
+    text = os.path.join(ROOT, path[:-3] + ".txt")
+    return open(text, "rb").read() if os.path.exists(text) else b""
+
+
+def check_exe_runs(path, flags):
+    """The .exe prints what Python prints and stops with the same exit code.
+    For a runtime error both exit with 1; only the printed output is compared,
+    because Python's traceback is longer than Krait's one-line message."""
+    os.makedirs(EXE_FOLDER, exist_ok=True)
+    exe = os.path.join(EXE_FOLDER, path[:-3].replace("/", "_") + ("_noopt" if flags else "") + ".exe")
+    code, output = run([KRAIT, *flags, "-o", exe, path])
+    if code:
+        return f"krait {' '.join(flags)} -o failed with exit code {code}\n{output}"
+    given = stdin_for(path)
+    got = subprocess.run([exe], cwd=ROOT, input=given, capture_output=True, timeout=60)
+    want = subprocess.run([sys.executable, path], cwd=ROOT, input=given, capture_output=True,
+                          timeout=60)
+    got_text = got.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+    want_text = want.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+    if got_text != want_text or got.returncode != want.returncode:
+        return (f".exe {' '.join(flags)} differs from Python\n--- Python (exit {want.returncode})\n"
+                f"{want_text}--- .exe (exit {got.returncode})\n{got_text}"
+                f"{got.stderr.decode('utf-8', 'replace')}")
+    return None
+
+
 def check_is_python(path):
     result = subprocess.run([sys.executable, path], cwd=ROOT, capture_output=True, text=True,
                             stdin=subprocess.DEVNULL)
@@ -126,6 +159,10 @@ def main():
     for path in back_end:
         checks.append((path + " (--tac)", check_tac_runs(path, ["--tac"])))
         checks.append((path + " (--tac-opt)", check_tac_runs(path, ["--tac-opt"])))
+    compiled = back_end + programs("tests", "x86")
+    for path in compiled:
+        checks.append((path + " (.exe)", check_exe_runs(path, [])))
+        checks.append((path + " (.exe --no-opt)", check_exe_runs(path, ["--no-opt"])))
     for path in programs("examples") + programs("tests", "semantic") + programs("tests", "tac") + \
             programs("tests", "opt"):
         if not os.path.basename(path).startswith("bad_"):
