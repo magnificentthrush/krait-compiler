@@ -31,9 +31,10 @@ OBJECTS := $(patsubst %.c,build/%.o,$(notdir $(SOURCES))) build/parser.tab.o bui
 
 VPATH := src src/common src/frontend src/backend build
 
-KRAIT := build/krait$(EXE)
+KRAIT   := build/krait$(EXE)
+RUNTIME := build/krait_runtime.o
 
-all: $(KRAIT)
+all: $(KRAIT) $(RUNTIME)
 
 $(KRAIT): $(OBJECTS)
 	$(CC) $(OBJECTS) -o $@
@@ -41,6 +42,10 @@ $(KRAIT): $(OBJECTS)
 # The generated parser header defines the tokens, so it has to exist first.
 build/%.o: %.c $(HEADERS) build/parser.tab.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
+
+# The runtime library is linked into every compiled program, not into krait.
+$(RUNTIME): runtime/krait_runtime.c | build
+	$(CC) -std=gnu11 -O2 -Wall -Wextra -D__USE_MINGW_ANSI_STDIO=1 -c $< -o $@
 
 build/parser.tab.c build/parser.tab.h: src/frontend/parser.y | build
 	$(BISON) -d -Wall -o build/parser.tab.c src/frontend/parser.y
@@ -51,7 +56,7 @@ build/lexer.yy.c: src/frontend/lexer.l | build
 build:
 	$(MKDIR)
 
-test: $(KRAIT)
+test: $(KRAIT) $(RUNTIME)
 	$(PYTHON) tests/run_tests.py
 
 clean:
