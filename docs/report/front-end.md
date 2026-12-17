@@ -13,7 +13,7 @@ All output below was produced by the compiler. The programs are in
 |------|--------------|------|
 | Yawar Kamal | 2023763 | Lexer, parser, semantic analysis, interface |
 | Muaz Nadeem | 2023322 | Intermediate code, optimization |
-| Muhammad Bilal | to be added | Machine code, runtime library, back-end tests |
+| Muhammad Bilal | 2023394 | Machine code, runtime library, back-end tests |
 
 ## 2. Compiler name
 

@@ -72,6 +72,8 @@ build\krait.exe --help
 | [docs/PLAN.md](docs/PLAN.md) | Architecture, work split, order of work |
 | [docs/LANGUAGE.md](docs/LANGUAGE.md) | The language Krait accepts |
 | [docs/AST.md](docs/AST.md) | What the back end can rely on |
+| [docs/report/REPORT.md](docs/report/REPORT.md) | Final report (all parts merged) |
+| [docs/report/Krait_Report.docx](docs/report/Krait_Report.docx) | Final report in Word, with cover page and table of contents |
 | [docs/report/front-end.md](docs/report/front-end.md) | Report: front-end sections |
 | [docs/report/intermediate-code.md](docs/report/intermediate-code.md) | Report: intermediate code and optimization |
 | [docs/report/machine-code.md](docs/report/machine-code.md) | Report: machine code |

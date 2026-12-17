@@ -57,7 +57,7 @@ The parts meet at two places:
 |--------|--------------|--------------------|
 | Yawar Kamal | 2023763 | 35%, plus the interface |
 | Muaz Nadeem | 2023322 | 25% |
-| Muhammad Bilal | to be added | 15%, plus the runtime library and the tests |
+| Muhammad Bilal | 2023394 | 15%, plus the runtime library and the tests |
 
 Issues 1 to 7 are finished. [HANDOFF.md](HANDOFF.md) describes what is left for Muaz and Bilal.
 
