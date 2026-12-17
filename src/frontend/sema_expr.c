@@ -4,12 +4,15 @@
 #include <limits.h>
 #include <string.h>
 
+/* Give an expression its type and return it. */
 static Expr *typed(Expr *e, Type *type)
 {
     e->type = type;
     return e;
 }
 
+/* Mark an expression as an error. The error type stops one mistake from
+ * producing a chain of follow-up errors. */
 static Expr *fail(Expr *e)
 {
     return typed(e, &type_error);
@@ -22,6 +25,8 @@ static bool is_error(const Expr *e)
 
 /* ---- conversions with error messages ------------------------------------- */
 
+/* Check an expression that must give a value (not a call to a function
+ * without a return type). */
 Expr *check_value(Sema *s, Expr *e, Type *expected)
 {
     e = check_expr(s, e, expected);
@@ -32,6 +37,8 @@ Expr *check_value(Sema *s, Expr *e, Type *expected)
     return e;
 }
 
+/* Check an expression and convert it to the type needed there. Example of
+ * the error: "argument 'h' of 'area' must be int, not str". */
 Expr *check_as(Sema *s, Expr *e, Type *type, const char *what)
 {
     Expr *converted;
@@ -65,6 +72,7 @@ static Expr *to_bool(Expr *e)
     }
 }
 
+/* A condition of if/while/not: any value, cast to bool. */
 Expr *check_condition(Sema *s, Expr *e)
 {
     return to_bool(check_value(s, e, NULL));
@@ -72,6 +80,7 @@ Expr *check_condition(Sema *s, Expr *e)
 
 /* ---- names and literals -------------------------------------------------- */
 
+/* Integer literal: must fit in 32 bits. */
 static Expr *check_int(Expr *e)
 {
     if (e->int_val > INT_MAX)
@@ -79,6 +88,7 @@ static Expr *check_int(Expr *e)
     return typed(e, &type_int);
 }
 
+/* A variable name: find its symbol and take the symbol's type. */
 static Expr *check_name(Sema *s, Expr *e)
 {
     Symbol *sym;
@@ -101,6 +111,8 @@ static Expr *check_name(Sema *s, Expr *e)
     return typed(e, sym->type);
 }
 
+/* A list literal [a, b, c]: all elements must have one type. An empty list
+ * needs a written type, because there is nothing to infer it from. */
 static Expr *check_list(Sema *s, Expr *e, Type *expected)
 {
     bool written = expected && expected->kind == TY_LIST;
@@ -149,6 +161,9 @@ static bool is_negative_literal(const Expr *e)
            e->unary.operand->int_val > 0;
 }
 
+/* Result type of an arithmetic operator, as in Python: str + str is str;
+ * / or any float operand gives float; otherwise int. Also reports division
+ * by a literal zero. Returns NULL if the types cannot be used together. */
 Type *arithmetic_type(Op op, const Type *left, const Expr *right, Type **operand)
 {
     if (op == OP_ADD && left->kind == TY_STR && right->type->kind == TY_STR)
@@ -164,6 +179,8 @@ Type *arithmetic_type(Op op, const Type *left, const Expr *right, Type **operand
     return *operand = &type_int;
 }
 
+/* a + b, a * b ...: check both sides, find the result type, and convert both
+ * sides to the operand type (which inserts the int -> float casts). */
 static Expr *check_binary(Sema *s, Expr *e, Type *expected)
 {
     Op op = e->binary.op;
@@ -192,6 +209,7 @@ static Expr *check_binary(Sema *s, Expr *e, Type *expected)
     return typed(e, result);
 }
 
+/* -a, +a and not a. */
 static Expr *check_unary(Sema *s, Expr *e)
 {
     Expr *operand = e->unary.operand;
@@ -221,6 +239,7 @@ static Expr *check_unary(Sema *s, Expr *e)
     return typed(e, operand->type);
 }
 
+/* a and b, a or b: both sides must be bool. */
 static Expr *check_logical(Sema *s, Expr *e)
 {
     Expr *sides[2] = {e->binary.left, e->binary.right};
@@ -245,6 +264,8 @@ static bool is_object(const Expr *e)
     return e->type->kind == TY_CLASS || e->kind == EX_NONE;
 }
 
+/* a < b, a == b, a is None: two numbers, two strings, or 'is' with objects.
+ * The result is always bool. */
 static Expr *check_compare(Sema *s, Expr *e)
 {
     Expr *left = e->binary.left = check_value(s, e->binary.left, NULL);
@@ -291,6 +312,7 @@ static Expr *check_compare(Sema *s, Expr *e)
 
 /* ---- fields and elements ------------------------------------------------- */
 
+/* p.x: p must be an object, and its class must have the field x. */
 static Expr *check_attr(Sema *s, Expr *e)
 {
     Expr *object = e->attr.object = check_value(s, e->attr.object, NULL);
@@ -315,6 +337,7 @@ static Expr *check_attr(Sema *s, Expr *e)
     return typed(e, member->type);
 }
 
+/* a[i]: i must be an int; a must be a list (gives an element) or a str. */
 static Expr *check_index(Sema *s, Expr *e)
 {
     Expr *object = e->index.object = check_value(s, e->index.object, NULL);
@@ -339,6 +362,7 @@ static void check_stray_args(Sema *s, Expr *e)
         e->call.args->items[i] = check_expr(s, e->call.args->items[i], NULL);
 }
 
+/* Report a call with too few or too many arguments. */
 static bool check_arg_count(Sema *s, Expr *e, const char *name, int min, int max)
 {
     int given = e->call.args->count;
@@ -393,6 +417,8 @@ static void check_struct_args(Sema *s, Expr *e, const ClassDef *cls)
     }
 }
 
+/* Point(...) creates an object: a struct takes its fields, a class takes the
+ * parameters of __init__ without self. */
 static Expr *check_constructor(Sema *s, Expr *e, ClassDef *cls)
 {
     e->call.kind = CALL_CONSTRUCTOR;
@@ -431,6 +457,7 @@ static Expr *print_option(Sema *s, Expr *e, const char *name, const char *otherw
     return value;
 }
 
+/* print(a, b, sep=..., end=...): only int, float, bool and str can be printed. */
 static Expr *check_print(Sema *s, Expr *e)
 {
     for (int i = 0; i < e->call.args->count; i++) {
@@ -488,6 +515,8 @@ static Expr *check_number_call(Expr *e, const char *name)
     return typed(e, type);
 }
 
+/* Calls to the built-in functions: input, len, abs, min, max, int, float,
+ * str and bool. range is only allowed in a for loop. */
 static Expr *check_builtin(Sema *s, Expr *e, const Symbol *sym)
 {
     List *args = e->call.args;
@@ -532,6 +561,7 @@ static Expr *check_builtin(Sema *s, Expr *e, const Symbol *sym)
     }
 }
 
+/* The two list methods: append(x) and pop(). */
 static Expr *check_list_method(Sema *s, Expr *e, Expr *list, const char *name)
 {
     e->call.kind = CALL_BUILTIN;
@@ -553,6 +583,7 @@ static Expr *check_list_method(Sema *s, Expr *e, Expr *list, const char *name)
     return fail(e);
 }
 
+/* obj.method(args): find the method in the object's class. */
 static Expr *check_method_call(Sema *s, Expr *e)
 {
     Expr *callee = e->call.callee;
@@ -577,6 +608,8 @@ static Expr *check_method_call(Sema *s, Expr *e)
     return typed(e, member->func->type);
 }
 
+/* Any call f(...): decide whether it is a function, a method, a constructor
+ * or a built-in, and check its arguments. */
 static Expr *check_call(Sema *s, Expr *e)
 {
     Expr *callee = e->call.callee;
@@ -610,6 +643,8 @@ static Expr *check_call(Sema *s, Expr *e)
 
 /* ---- entry --------------------------------------------------------------- */
 
+/* Entry point for expressions: give e its type, dispatching on its kind.
+ * 'expected' is the type the context wants, used to type empty lists. */
 Expr *check_expr(Sema *s, Expr *e, Type *expected)
 {
     if (e->type)            /* already checked, while working out field types */

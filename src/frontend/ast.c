@@ -1,3 +1,5 @@
+/* ABSTRACT SYNTAX TREE: the functions the parser's actions call to build
+ * nodes, and the printer behind --ast and --typed-ast. */
 #include "types.h"
 
 #include <stdio.h>
@@ -6,6 +8,7 @@
 
 /* ---- construction -------------------------------------------------------- */
 
+/* A new, zeroed expression node of the given kind at a source position. */
 Expr *expr_new(ExprKind kind, Loc loc)
 {
     Expr *e = xalloc(sizeof(Expr));
@@ -14,6 +17,8 @@ Expr *expr_new(ExprKind kind, Loc loc)
     return e;
 }
 
+/* A node with two children: arithmetic (a + b), comparison (a < b) or
+ * logical (a and b). The parser's precedence decides what left and right are. */
 Expr *expr_binary(ExprKind kind, Op op, Loc loc, Expr *left, Expr *right)
 {
     Expr *e = expr_new(kind, loc);
@@ -23,6 +28,7 @@ Expr *expr_binary(ExprKind kind, Op op, Loc loc, Expr *left, Expr *right)
     return e;
 }
 
+/* A node with one child: -a, +a or not a. */
 Expr *expr_unary(Op op, Loc loc, Expr *operand)
 {
     Expr *e = expr_new(EX_UNARY, loc);
@@ -31,6 +37,7 @@ Expr *expr_unary(Op op, Loc loc, Expr *operand)
     return e;
 }
 
+/* A new, zeroed statement node. */
 Stmt *stmt_new(StmtKind kind, Loc loc)
 {
     Stmt *s = xalloc(sizeof(Stmt));
@@ -39,6 +46,7 @@ Stmt *stmt_new(StmtKind kind, Loc loc)
     return s;
 }
 
+/* A type as written in the source, for example list[int] (elem is int). */
 TypeName *type_name_new(const char *name, TypeName *elem, Loc loc)
 {
     TypeName *t = xalloc(sizeof(TypeName));
@@ -48,6 +56,7 @@ TypeName *type_name_new(const char *name, TypeName *elem, Loc loc)
     return t;
 }
 
+/* How an operator is written in Python, for tree printing and error messages. */
 const char *op_text(Op op)
 {
     switch (op) {
@@ -92,6 +101,7 @@ static Node *node(char *label)
     return n;
 }
 
+/* Print the children of n with |-- and `-- branches, one per line. */
 static void draw(const Node *n, const char *indent)
 {
     for (int i = 0; i < n->kids->count; i++) {
@@ -117,6 +127,7 @@ static char *float_text(double value)
     return strpbrk(text, ".einf") ? text : format("%s.0", text);
 }
 
+/* A written type back as text: list[int]. */
 static char *type_name_text(const TypeName *t)
 {
     return t->elem ? format("%s[%s]", t->name, type_name_text(t->elem))
@@ -125,6 +136,7 @@ static char *type_name_text(const TypeName *t)
 
 static Node *expr_node(const Expr *e);
 
+/* A label node with one expression under it, for example Start / Stop / Step. */
 static Node *labelled(const char *label, const Expr *e)
 {
     Node *n = node(format("%s", label));
@@ -132,6 +144,7 @@ static Node *labelled(const char *label, const Expr *e)
     return n;
 }
 
+/* Label of a call node. After semantic analysis it says what was called. */
 static char *call_label(const Expr *e)
 {
     static const char *const builtins[] = {
@@ -149,6 +162,8 @@ static char *call_label(const Expr *e)
     }
 }
 
+/* Turn an expression into a labelled node with its children. After type
+ * checking, the type is added to the label ("Binary + : int"). */
 static Node *expr_node(const Expr *e)
 {
     Node *n = node(NULL);
@@ -212,6 +227,7 @@ static Node *expr_node(const Expr *e)
     return n;
 }
 
+/* A label with one child per statement: Then, Else, Body, Program. */
 static Node *block_node(const char *label, const List *stmts)
 {
     Node *n = node(format("%s", label));
@@ -220,6 +236,7 @@ static Node *block_node(const char *label, const List *stmts)
     return n;
 }
 
+/* A function: its signature as the label and its body as children. */
 static Node *func_node(const FuncDef *f)
 {
     StrBuf sb = {0};
@@ -238,6 +255,7 @@ static Node *func_node(const FuncDef *f)
     return block_node(sb_str(&sb), f->body);
 }
 
+/* Turn a statement into a labelled node with its children. */
 static Node *stmt_node(const Stmt *s)
 {
     Node *n = node(NULL);
@@ -313,6 +331,7 @@ static Node *stmt_node(const Stmt *s)
     return n;
 }
 
+/* --ast / --typed-ast: print the whole program as a tree. */
 void ast_print(const Program *program)
 {
     Node *root = block_node("Program", program->body);

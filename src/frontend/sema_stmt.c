@@ -10,6 +10,8 @@ static bool check_block(Sema *s, List *stmts);
 
 /* ---- variables ----------------------------------------------------------- */
 
+/* The scope an assigned name lives in: the global scope if the function
+ * declared it 'global', otherwise the current scope. */
 static Scope *home_scope(const Sema *s, const char *name)
 {
     return s->func && names_contain(s->global_names, name) ? s->globals : s->scope;
@@ -46,6 +48,8 @@ static void bind_variable(Sema *s, Expr *target, Symbol *sym, Type *type, bool h
     target->type = sym->type;
 }
 
+/* x = value or x: T = value. TYPE INFERENCE: the first assignment gives x its
+ * type; every later assignment must have the same type. */
 static void assign_name(Sema *s, Stmt *st)
 {
     Expr *target = st->assign.target;
@@ -82,12 +86,14 @@ static void assign_name(Sema *s, Stmt *st)
     bind_variable(s, target, sym, type, st->assign.value != NULL);
 }
 
+/* True for self.x. */
 static bool is_self_field(const Expr *e)
 {
     return e->kind == EX_ATTR && e->attr.object->kind == EX_NAME &&
            strcmp(e->attr.object->name.name, "self") == 0;
 }
 
+/* True while checking the __init__ of a class. */
 static bool in_init(const Sema *s)
 {
     return s->func && s->func->owner && s->func->owner->init == s->func;
@@ -103,6 +109,7 @@ static bool is_writable(Expr *target)
     return false;
 }
 
+/* Any assignment: to a name, a field p.x or a list element a[i]. */
 static void check_assign(Sema *s, Stmt *st)
 {
     Expr *target = st->assign.target;
@@ -125,6 +132,7 @@ static void check_assign(Sema *s, Stmt *st)
         st->assign.value = check_as(s, st->assign.value, target->type, what);
 }
 
+/* x += value and the other update operators: the result must keep x's type. */
 static void check_update(Sema *s, Stmt *st)
 {
     Expr *target = st->update.target = check_expr(s, st->update.target, NULL);
@@ -147,6 +155,7 @@ static void check_update(Sema *s, Stmt *st)
 
 /* ---- loops --------------------------------------------------------------- */
 
+/* True if the loop is over range(...). */
 static bool is_range(Sema *s, const Expr *e)
 {
     const Symbol *sym;
@@ -158,6 +167,7 @@ static bool is_range(Sema *s, const Expr *e)
     return sym && sym->kind == SYM_BUILTIN;
 }
 
+/* A new int literal node, for the default start and step of range. */
 static Expr *int_literal(int value, Loc loc)
 {
     Expr *e = expr_new(EX_INT, loc);
@@ -204,6 +214,8 @@ static bool check_loop_body(Sema *s, List *body)
     return found;
 }
 
+/* for x in range(...) gives x the type int; for x in items gives x the
+ * element type of the list. */
 static void check_for(Sema *s, Stmt *st)
 {
     Expr *target = st->for_.target;
@@ -234,6 +246,8 @@ static void check_for(Sema *s, Stmt *st)
     check_loop_body(s, st->for_.body);
 }
 
+/* while cond: body. 'while True' without a break never ends, so the code
+ * after it cannot be reached. */
 static bool check_while(Sema *s, Stmt *st)
 {
     Expr *cond = st->while_.cond = check_condition(s, st->while_.cond);
@@ -245,6 +259,7 @@ static bool check_while(Sema *s, Stmt *st)
 
 /* ---- other statements ---------------------------------------------------- */
 
+/* return: only in a function, and the value must match the '-> type'. */
 static void check_return(Sema *s, Stmt *st)
 {
     if (!s->func) {
@@ -262,6 +277,7 @@ static void check_return(Sema *s, Stmt *st)
     }
 }
 
+/* global x: x must be an existing global, not used earlier in the function. */
 static void check_global(Sema *s, const Stmt *st)
 {
     if (!s->func) {
@@ -283,6 +299,9 @@ static void check_global(Sema *s, const Stmt *st)
     }
 }
 
+/* Check one statement. Returns false if the statement never lets the program
+ * continue (return, break, continue, endless loop). This control-flow
+ * information finds missing returns and unreachable code. */
 static bool check_stmt(Sema *s, Stmt *st)
 {
     switch (st->kind) {
@@ -296,6 +315,7 @@ static bool check_stmt(Sema *s, Stmt *st)
     }
     case ST_ASSIGN: check_assign(s, st); return true;
     case ST_UPDATE: check_update(s, st); return true;
+    /* An if can continue if either branch can continue. */
     case ST_IF: {
         bool then, otherwise;
         st->if_.cond = check_condition(s, st->if_.cond);
@@ -305,6 +325,7 @@ static bool check_stmt(Sema *s, Stmt *st)
     }
     case ST_WHILE: return check_while(s, st);
     case ST_FOR:   check_for(s, st); return true;
+    /* break and continue are only allowed in a loop (loop_depth > 0). */
     case ST_BREAK:
     case ST_CONTINUE:
         if (s->loop_depth == 0)
@@ -327,6 +348,7 @@ static bool check_stmt(Sema *s, Stmt *st)
     return true;
 }
 
+/* Check a list of statements and warn about code after a return or break. */
 static bool check_block(Sema *s, List *stmts)
 {
     bool reachable = true, warned = false;
@@ -345,6 +367,7 @@ static bool check_block(Sema *s, List *stmts)
 
 /* ---- functions, fields and the module ------------------------------------ */
 
+/* Switch to a function's scope before checking its body, and back after. */
 static void enter_function(Sema *s, FuncDef *f)
 {
     s->func = f;
@@ -360,6 +383,8 @@ static void leave_function(Sema *s)
     s->scope = s->globals;
 }
 
+/* Check a function body. If the end of the body can be reached and the
+ * function must return a value, report "can end without returning". */
 static void check_function(Sema *s, FuncDef *f)
 {
     enter_function(s, f);
@@ -369,6 +394,8 @@ static void check_function(Sema *s, FuncDef *f)
 }
 
 /* self.name = value, or self.name: type = value, in __init__. */
+/* Declare the field of a self.x = value in __init__, taking its type from
+ * the written annotation or from the value. */
 static void infer_field(Sema *s, ClassDef *cls, Stmt *st)
 {
     const char *name = st->assign.target->attr.name;
@@ -406,6 +433,7 @@ static void infer_field(Sema *s, ClassDef *cls, Stmt *st)
     list_add(cls->fields, field);
 }
 
+/* Find every self.x = ... in a block of __init__, including nested blocks. */
 static void infer_fields_in(Sema *s, ClassDef *cls, const List *stmts)
 {
     for (int i = 0; stmts && i < stmts->count; i++) {
@@ -426,6 +454,7 @@ static void infer_fields_in(Sema *s, ClassDef *cls, const List *stmts)
     }
 }
 
+/* PASS 2: the fields that each class's __init__ creates. */
 void infer_fields(Sema *s)
 {
     for (int i = 0; i < s->program->classes->count; i++) {
@@ -438,6 +467,8 @@ void infer_fields(Sema *s)
     }
 }
 
+/* PASS 3: the top-level statements, in order. This gives the global
+ * variables their types. */
 void check_module(Sema *s)
 {
     const List *body = s->program->body;
@@ -450,6 +481,8 @@ void check_module(Sema *s)
     }
 }
 
+/* PASS 4: the body of every method and function. Done last, because a
+ * function can use any global variable. */
 void check_functions(Sema *s)
 {
     for (int i = 0; i < s->program->classes->count; i++) {

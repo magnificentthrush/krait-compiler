@@ -1,8 +1,11 @@
+/* SYMBOL TABLES. Each scope (global, a function, a class) is a hash table of
+ * symbols, with a link to its parent scope for lookups. */
 #include "symtab.h"
 
 #include <stdio.h>
 #include <string.h>
 
+/* djb2 string hash: picks the bucket of the hash table for a name. */
 static unsigned hash(const char *name)
 {
     unsigned h = 5381;
@@ -11,6 +14,7 @@ static unsigned hash(const char *name)
     return h % SCOPE_BUCKETS;
 }
 
+/* A new empty scope inside 'parent' (NULL for the outermost one). */
 Scope *scope_new(const char *name, Scope *parent)
 {
     Scope *scope = xalloc(sizeof(Scope));
@@ -21,6 +25,7 @@ Scope *scope_new(const char *name, Scope *parent)
     return scope;
 }
 
+/* Look a name up in this scope only (lookup() in sema.c walks the parents). */
 Symbol *scope_find(const Scope *scope, const char *name)
 {
     for (Symbol *s = scope->buckets[hash(name)]; s; s = s->next)
@@ -29,6 +34,10 @@ Symbol *scope_find(const Scope *scope, const char *name)
     return NULL;
 }
 
+/* Add a symbol to the scope. Variables, parameters and fields also get
+ * STORAGE: their size (4 or 8 bytes) and their offset, which is the total
+ * size of the ones before them. Parameters and locals are counted apart.
+ * The back end uses these offsets directly. */
 Symbol *scope_define(Scope *scope, const char *name, SymbolKind kind, Type *type, Loc loc)
 {
     Symbol *s = xalloc(sizeof(Symbol));
@@ -51,6 +60,7 @@ Symbol *scope_define(Scope *scope, const char *name, SymbolKind kind, Type *type
     return s;
 }
 
+/* A function's type as text, for example (Point, int) -> float. */
 const char *signature_text(const FuncDef *func)
 {
     StrBuf sb = {0};
@@ -87,6 +97,7 @@ static const char *symbol_type_text(const Symbol *s)
     return type_text(s->type);
 }
 
+/* Print one scope as a table: name, kind, type, size, offset, line. */
 static void scope_print(const char *title, const Scope *scope)
 {
     int width = 4;
@@ -121,6 +132,8 @@ static void func_print(const FuncDef *f)
                        f->scope->param_bytes, f->scope->var_bytes), f->scope);
 }
 
+/* --symbols: print the global scope, each class with its methods, and each
+ * function. */
 void symbols_print(const Program *program)
 {
     scope_print(format("Global scope: %d bytes of variables", program->globals->var_bytes),

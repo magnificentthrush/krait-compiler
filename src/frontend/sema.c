@@ -1,7 +1,10 @@
+/* Semantic analysis, shared part: types, conversions, name lookup and the
+ * driver analyze() that runs the four passes. */
 #include "sema_internal.h"
 
 #include <string.h>
 
+/* True if the list of names contains this name. */
 bool names_contain(const List *names, const char *name)
 {
     for (int i = 0; i < names->count; i++)
@@ -12,6 +15,8 @@ bool names_contain(const List *names, const char *name)
 
 /* ---- types --------------------------------------------------------------- */
 
+/* Turn a written type (int, list[int], Point) into a Type. A class name is
+ * looked up in the global scope. */
 Type *resolve_type(Sema *s, const TypeName *name)
 {
     static const struct { const char *text; Type *type; } simple[] = {
@@ -49,6 +54,8 @@ Type *resolve_type(Sema *s, const TypeName *name)
 
 /* ---- conversions --------------------------------------------------------- */
 
+/* Wrap an expression in a Cast node. This is how the front end makes every
+ * conversion explicit for the back end. */
 Expr *cast_to(Expr *e, Type *to)
 {
     Expr *cast = expr_new(EX_CAST, e->loc);
@@ -57,6 +64,9 @@ Expr *cast_to(Expr *e, Type *to)
     return cast;
 }
 
+/* Implicit conversion of e to the type 'to', or NULL if Krait does not allow it.
+ * Allowed: bool -> int, int/bool -> float (an int literal becomes a float
+ * literal at once), and None -> any class. */
 Expr *convert(Expr *e, Type *to)
 {
     TypeKind from = e->type->kind;
@@ -81,6 +91,9 @@ Expr *convert(Expr *e, Type *to)
 
 /* ---- names --------------------------------------------------------------- */
 
+/* Find the symbol a name refers to, searching from the innermost scope out
+ * to the global and built-in scopes, and report the Python errors: not
+ * defined, used before assignment, or used before its definition. */
 Symbol *lookup(Sema *s, const char *name, Loc loc)
 {
     if (s->func)
@@ -119,6 +132,8 @@ Symbol *lookup(Sema *s, const char *name, Loc loc)
 
 /* ---- passes -------------------------------------------------------------- */
 
+/* The outermost scope: print, input, len, range, int, float, str, bool,
+ * abs, min and max. */
 static Scope *builtin_scope(void)
 {
     static const struct { const char *name; Builtin id; Type *type; } table[] = {
@@ -138,6 +153,11 @@ static Scope *builtin_scope(void)
     return scope;
 }
 
+/* Entry point of semantic analysis. Runs four passes over the tree:
+ * 1. declare_program  collect functions, classes, fields and methods
+ * 2. infer_fields     work out the types of self.x fields set in __init__
+ * 3. check_module     check the top-level code, which types the globals
+ * 4. check_functions  check every function and method body */
 void analyze(Program *program)
 {
     Sema s = {0};

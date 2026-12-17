@@ -10,6 +10,7 @@
 #include "sema.h"
 #include "symtab.h"
 
+/* Help text printed by --help and after a wrong command line. */
 static const char usage[] =
     "usage: krait [options] file.py\n"
     "\n"
@@ -34,6 +35,8 @@ static const char usage[] =
     "\n"
     "Exit code: 0 success, 1 errors in the program, 2 wrong usage.\n";
 
+/* What the command line asked for. BackendOptions holds the flags for the
+ * back end (TAC, optimizer, x86, linking, --run). */
 typedef struct Options {
     const char *file;
     bool tokens, ast, symbols, typed_ast;
@@ -41,12 +44,15 @@ typedef struct Options {
     BackendOptions backend;
 } Options;
 
+/* Bad command line: print the problem and the usage, exit with code 2. */
 static void wrong_usage(const char *message, const char *detail)
 {
     fprintf(stderr, "krait: %s%s\n\n%s", message, detail, usage);
     exit(2);
 }
 
+/* Read the command line. Each --phase flag sets one boolean; --all sets every
+ * phase flag. Anything not starting with '-' is the source file. */
 static Options read_options(int argc, char **argv)
 {
     Options o = {0};
@@ -132,6 +138,7 @@ static char *default_output(const char *file)
     return format("%.*s.exe", (int)len, file);
 }
 
+/* True if more than one phase is printed. */
 static bool several_phases(const Options *o)
 {
     return o->tokens + o->ast + o->symbols + o->typed_ast + o->backend.show_tac +
@@ -155,6 +162,10 @@ static void stop_on_errors(void)
     }
 }
 
+/* THE PIPELINE. Each phase runs only if needed, and stop_on_errors() after
+ * it means a program with errors never reaches the next phase:
+ *   source -> lexer -> parser (AST) -> semantic analysis (typed AST)
+ *          -> back end: TAC -> optimizer -> x86 -> .exe */
 int main(int argc, char **argv)
 {
     Options o = read_options(argc, argv);
@@ -166,8 +177,11 @@ int main(int argc, char **argv)
     const char *source = read_source(o.file);
     Program *program;
 
+    /* Error messages need the file name and text to show the source line. */
     diag_init(o.file, source);
 
+    /* Phase 1, lexical analysis: only to print the tokens. The parser runs
+     * the lexer itself. */
     if (o.tokens) {
         title(&o, "Tokens");
         lexer_init(source);
@@ -177,6 +191,7 @@ int main(int argc, char **argv)
     if (!o.ast && !needs_analysis)
         return 0;
 
+    /* Phase 2, syntax analysis: builds the syntax tree. */
     program = parse(source);
     stop_on_errors();
     if (o.ast) {                    /* before analyze(), which adds to the tree */
@@ -186,6 +201,7 @@ int main(int argc, char **argv)
     if (!needs_analysis)
         return 0;
 
+    /* Phase 3, semantic analysis: scopes, symbol tables, types and casts. */
     analyze(program);
     stop_on_errors();
     if (o.symbols) {
@@ -201,6 +217,8 @@ int main(int argc, char **argv)
     if (o.check)
         printf("%s: no errors\n", o.file);
 
+    /* Phases 4 to 7 (intermediate code, optimization, x86, linking) are in the
+     * back end, reached through backend_run(). */
     if (!back_end_flags && !build)
         return 0;
     if (build && !o.backend.output)

@@ -1,5 +1,7 @@
 #include "types.h"
 
+/* The simple types exist once and are shared. TY_ERROR is given to an
+ * expression that already has an error, so no further errors follow from it. */
 Type type_error = {TY_ERROR, NULL, NULL};
 Type type_none  = {TY_NONE, NULL, NULL};
 Type type_bool  = {TY_BOOL, NULL, NULL};
@@ -7,6 +9,7 @@ Type type_int   = {TY_INT, NULL, NULL};
 Type type_float = {TY_FLOAT, NULL, NULL};
 Type type_str   = {TY_STR, NULL, NULL};
 
+/* list[elem] */
 Type *type_list(Type *elem)
 {
     Type *t = xalloc(sizeof(Type));
@@ -15,6 +18,7 @@ Type *type_list(Type *elem)
     return t;
 }
 
+/* The type of objects of a class. */
 Type *type_class(ClassDef *cls)
 {
     Type *t = xalloc(sizeof(Type));
@@ -23,6 +27,7 @@ Type *type_class(ClassDef *cls)
     return t;
 }
 
+/* Same type? Lists compare their element types, classes must be the same class. */
 bool type_equal(const Type *a, const Type *b)
 {
     if (a->kind != b->kind) return false;
@@ -31,11 +36,13 @@ bool type_equal(const Type *a, const Type *b)
     return true;
 }
 
+/* bool, int and float can all be used in arithmetic. */
 bool type_is_number(const Type *t)
 {
     return t->kind == TY_BOOL || t->kind == TY_INT || t->kind == TY_FLOAT;
 }
 
+/* The type as Python writes it, for messages and printing. */
 const char *type_text(const Type *t)
 {
     switch (t->kind) {
@@ -51,6 +58,8 @@ const char *type_text(const Type *t)
     return "?";
 }
 
+/* Bytes needed on 32-bit x86: float 8, everything else 4 (int, bool, and
+ * references to strings, lists and objects). */
 int type_size(const Type *t)
 {
     switch (t->kind) {

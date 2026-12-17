@@ -6,6 +6,8 @@
 
 /* ---- which names does a block assign? ------------------------------------ */
 
+/* Walk a block (and nested blocks) and list every name it assigns, plus the
+ * names it declares 'global'. */
 static void collect_names(const List *stmts, List *assigned, List *globals)
 {
     for (int i = 0; stmts && i < stmts->count; i++) {
@@ -37,6 +39,8 @@ static void collect_names(const List *stmts, List *assigned, List *globals)
     }
 }
 
+/* Python rule: a name assigned anywhere in a function is local to it, unless
+ * declared global. Remember those names in scope->will_assign. */
 static void find_assigned_names(Scope *scope, const List *body)
 {
     List *assigned = list_new(), *globals = list_new();
@@ -49,6 +53,8 @@ static void find_assigned_names(Scope *scope, const List *body)
 
 /* ---- functions ----------------------------------------------------------- */
 
+/* Type of one parameter. Every parameter needs a written type, except self
+ * in a method, which is the class itself. */
 static Type *param_type(Sema *s, const FuncDef *f, const Param *p, int index)
 {
     if (f->owner && index == 0) {
@@ -63,6 +69,8 @@ static Type *param_type(Sema *s, const FuncDef *f, const Param *p, int index)
     return resolve_type(s, p->annotation);
 }
 
+/* Make the function's scope, put its parameters in it, and read its return
+ * type. Its body is checked later, in check_functions(). */
 static void declare_signature(Sema *s, FuncDef *f)
 {
     f->scope = scope_new(f->name, s->globals);
@@ -88,6 +96,7 @@ static void declare_signature(Sema *s, FuncDef *f)
 
 /* ---- classes ------------------------------------------------------------- */
 
+/* Field defaults must be constants: a literal or a negative number. */
 static bool is_constant(const Expr *e)
 {
     if (e->kind == EX_UNARY && e->unary.op == OP_NEG)
@@ -107,6 +116,7 @@ static Type *constant_type(const Expr *e)
     }
 }
 
+/* Check the default value of a field written in the class body (y: float = 0.0). */
 static Expr *field_default(Expr *value, const char *name, Type *type)
 {
     Expr *converted;
@@ -135,6 +145,8 @@ static bool is_new_member(const ClassDef *cls, const char *name, Loc loc)
     return !old;
 }
 
+/* A field written in the class body: name: type = default. It gets a size
+ * and an offset inside the object from scope_define(). */
 static void declare_field(Sema *s, ClassDef *cls, Stmt *st)
 {
     Expr *target = st->assign.target;
@@ -166,6 +178,8 @@ static void declare_field(Sema *s, ClassDef *cls, Stmt *st)
     list_add(cls->fields, field);
 }
 
+/* A def inside a class. __init__ becomes the constructor; other special
+ * methods (__add__ ...) are not supported. */
 static void declare_method(Sema *s, ClassDef *cls, FuncDef *f)
 {
     size_t len = strlen(f->name);
@@ -189,6 +203,7 @@ static void declare_method(Sema *s, ClassDef *cls, FuncDef *f)
     }
 }
 
+/* Go through a class body: fields and methods are allowed, nothing else. */
 static void declare_members(Sema *s, ClassDef *cls)
 {
     for (int i = 0; i < cls->body->count; i++) {
@@ -214,6 +229,7 @@ static bool is_type_name(const char *name)
     return false;
 }
 
+/* Add a function or class to the global scope, reporting a second definition. */
 static Symbol *declare_global(Sema *s, const char *name, SymbolKind kind, Type *type, Loc loc,
                               int order)
 {
@@ -229,6 +245,8 @@ static Symbol *declare_global(Sema *s, const char *name, SymbolKind kind, Type *
     return sym;
 }
 
+/* PASS 1. Declare every class and function first, then their members and
+ * signatures. Because of this, code can call a function defined further down. */
 void declare_program(Sema *s)
 {
     const List *body = s->program->body;
@@ -263,6 +281,7 @@ void declare_program(Sema *s)
             if (sym) sym->func = st->func;
         }
     }
+    /* Then the members of each class and the signature of each function. */
     find_assigned_names(s->globals, body);
 
     for (int i = 0; i < s->program->classes->count; i++)

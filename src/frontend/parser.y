@@ -4,6 +4,7 @@
  * so the grammar has no conflicts and needs no precedence declarations.
  */
 
+/* C code copied into the generated parser.tab.h, so the lexer also knows Expr, Stmt... */
 %code requires {
 #include "ast.h"
 }
@@ -21,16 +22,23 @@ static void check_target(Expr *target);
 static Program *result;
 }
 
+/* detailed: messages say what was expected ("expecting ':'").
+ * lac full: look-ahead correction, so the expected list is always correct.
+ * expect 0: the build fails if the grammar ever gets a shift/reduce or
+ * reduce/reduce conflict. This grammar is LALR(1) with no conflicts. */
 %define parse.error detailed
 %define parse.lac full
 %expect 0
 
+/* Every token and rule gets a line and column (@1, @2 ...), used in error messages. */
 %locations
 %define api.location.type {Loc}
 %code {
 #define YYLLOC_DEFAULT(cur, rhs, n) ((cur) = YYRHSLOC(rhs, (n) ? 1 : 0))
 }
 
+/* The values a grammar symbol can carry: a number from the lexer, a tree node
+ * built by a rule, a list of statements, and so on. */
 %union {
     long long ival;
     double fval;
@@ -45,6 +53,8 @@ static Program *result;
     struct { List *args, *keywords; } args;
 }
 
+/* TOKENS made by the lexer. The quoted text is the name used in error
+ * messages. NEWLINE, INDENT and DEDENT play the role of ; { } in C. */
 %token END 0      "end of file"
 %token NEWLINE    "end of line"
 %token INDENT     "indent"
@@ -55,16 +65,20 @@ static Program *result;
 %token <str>  STRING "string"
 %token <op>   AUGASSIGN "update operator"
 
+/* Keywords. */
 %token AND "and" BREAK "break" CLASS "class" CONTINUE "continue" DEF "def"
 %token ELIF "elif" ELSE "else" FALSE "False" FOR "for" FROM "from"
 %token GLOBAL "global" IF "if" IMPORT "import" IN "in" IS "is" NONE "None"
 %token NOT "not" OR "or" PASS "pass" RETURN "return" TRUE "True" WHILE "while"
+/* Operators longer than one character. One-character operators such as '+'
+ * need no declaration: the lexer returns the character itself. */
 %token ARROW "->" EQ "==" NE "!=" LE "<=" GE ">=" POW "**" FLOORDIV "//"
 
 /* After "error NEWLINE", an INDENT belongs to the broken line. */
 %precedence END_OF_ERROR
 %precedence INDENT
 
+/* Which %union field each non-terminal uses. */
 %type <list>  stmts block else_part names params param_list exprs expr_list
 %type <stmt>  stmt simple_stmt compound_stmt func_def class_def
 %type <param> param
@@ -80,6 +94,7 @@ static Program *result;
 
 /* ---- program and blocks -------------------------------------------------- */
 
+/* A program is a list of statements, possibly empty. The tree goes into result. */
 program
     : %empty                        { result->body = list_new(); }
     | stmts                         { result->body = $1; }
@@ -90,6 +105,8 @@ stmts
     | stmts stmt                    { $$ = stmts_add($1, $2); }
     ;
 
+/* One statement. A simple statement ends with NEWLINE; a compound one ends
+ * with its block. The error rules below are the syntax-error recovery. */
 stmt
     : simple_stmt NEWLINE           { $$ = $1; }
     | compound_stmt                 { $$ = $1; }
@@ -106,6 +123,8 @@ stmt
         }
     ;
 
+/* The body of if/while/for/def/class: either one statement on the same line
+ * (if x: pass) or NEWLINE INDENT statements DEDENT, which is Python's { }. */
 block
     : simple_stmt NEWLINE           { $$ = stmts_add(list_new(), $1); }
     | NEWLINE INDENT stmts DEDENT   { $$ = $3; }
@@ -113,6 +132,8 @@ block
 
 /* ---- simple statements --------------------------------------------------- */
 
+/* Statements that fit on one line. An assignment target is parsed as an
+ * expression and checked afterwards by check_target(). */
 simple_stmt
     : expr                          { $$ = stmt_new(ST_EXPR, @1); $$->expr = $1; }
     | expr '=' expr                 { $$ = assignment(@1, $1, NULL, $3); }
@@ -148,6 +169,7 @@ names
 
 /* ---- compound statements ------------------------------------------------- */
 
+/* Statements that own a block. */
 compound_stmt
     : IF expr ':' block else_part
         {
@@ -188,6 +210,7 @@ else_part
         }
     ;
 
+/* def name(params) -> type: block */
 func_def
     : DEF NAME '(' params ')' returns ':' block
         {
@@ -233,6 +256,7 @@ returns
     | ARROW type                    { $$ = $2; }
     ;
 
+/* class Name: block, with an optional @dataclass line before it. */
 class_def
     : decorator CLASS NAME ':' block
         {
@@ -255,6 +279,7 @@ decorator
         }
     ;
 
+/* A written type: int, Point, list[int] or None. */
 type
     : NAME                          { $$ = type_name_new($1, NULL, @1); }
     | NAME '[' type ']'             { $$ = type_name_new($1, $3, @1); }
@@ -264,25 +289,35 @@ type
 
 /* ---- expressions, loosest first ------------------------------------------ */
 
+/* OPERATOR PRECEDENCE. Each rule below is one level, from the loosest (or)
+ * to the tightest (atoms). A level is built from the next tighter level, so
+ * tighter operators end up deeper in the tree and are evaluated first.
+ * No %left or %right is needed.
+ * Left recursion (sum : sum '+' term) makes an operator left-associative:
+ * 1 - 2 - 3 is (1 - 2) - 3. */
 expr
     : or_expr
     ;
 
+/* Level 1: a or b */
 or_expr
     : and_expr
     | or_expr OR and_expr           { $$ = expr_binary(EX_LOGICAL, OP_OR, @2, $1, $3); }
     ;
 
+/* Level 2: a and b */
 and_expr
     : not_expr
     | and_expr AND not_expr         { $$ = expr_binary(EX_LOGICAL, OP_AND, @2, $1, $3); }
     ;
 
+/* Level 3: not a. Right recursion, so not not a works. */
 not_expr
     : comparison
     | NOT not_expr                  { $$ = expr_unary(OP_NOT, @1, $2); }
     ;
 
+/* Level 4: comparisons, which do not chain in Krait. */
 comparison
     : sum
     | chain
@@ -299,6 +334,7 @@ chain
         }
     ;
 
+/* The comparison operators, turned into an Op value for the tree. */
 comp_op
     : EQ                            { $$ = OP_EQ; }
     | NE                            { $$ = OP_NE; }
@@ -310,12 +346,14 @@ comp_op
     | IS NOT                        { $$ = OP_IS_NOT; }
     ;
 
+/* Level 5: + and -, left-associative. */
 sum
     : term
     | sum '+' term                  { $$ = expr_binary(EX_BINARY, OP_ADD, @2, $1, $3); }
     | sum '-' term                  { $$ = expr_binary(EX_BINARY, OP_SUB, @2, $1, $3); }
     ;
 
+/* Level 6: * / // %, left-associative, tighter than + and -. */
 term
     : factor
     | term '*' factor               { $$ = expr_binary(EX_BINARY, OP_MUL, @2, $1, $3); }
@@ -324,6 +362,7 @@ term
     | term '%' factor               { $$ = expr_binary(EX_BINARY, OP_MOD, @2, $1, $3); }
     ;
 
+/* Level 7: unary - and +. */
 factor
     : power
     | '-' factor                    { $$ = expr_unary(OP_NEG, @1, $2); }
@@ -331,11 +370,13 @@ factor
     ;
 
 /* -2 ** 2 is -(2 ** 2), and 2 ** 3 ** 2 is 2 ** (3 ** 2). */
+/* Level 8: ** is right-associative because the right side is factor again. */
 power
     : postfix
     | postfix POW factor            { $$ = expr_binary(EX_BINARY, OP_POW, @2, $1, $3); }
     ;
 
+/* Level 9: calls f(x), indexing a[i] and fields p.x, read left to right. */
 postfix
     : atom
     | postfix '(' args ')'
@@ -359,6 +400,7 @@ postfix
         }
     ;
 
+/* Call arguments: plain values, then keyword arguments (print(x, end="")). */
 args
     : %empty                        { $$.args = list_new(); $$.keywords = list_new(); }
     | arg_list
@@ -398,6 +440,8 @@ arg_list
         }
     ;
 
+/* Level 10, the tightest: names, literals, ( expr ) and [list]. Brackets
+ * restart at expr, which is how ( ) override precedence. */
 atom
     : NAME                          { $$ = expr_new(EX_NAME, @1); $$->name.name = $1; }
     | INT                           { $$ = expr_new(EX_INT, @1); $$->int_val = $1; }
@@ -410,6 +454,7 @@ atom
     | '[' exprs ']'                 { $$ = expr_new(EX_LIST, @1); $$->list.elems = $2; }
     ;
 
+/* Strings written next to each other are joined: "a" "b" is "ab". */
 string
     : STRING
     | string STRING                 { $$ = format("%s%s", $1, $2); }
@@ -429,23 +474,28 @@ expr_list
 %%
 
 /* One error per line is enough: the first one is the useful one. */
+/* Called by Bison on a syntax error. Records the message unless this line
+ * already has an error. */
 static void yyerror(const char *message)
 {
     if (!diag_error_on_line(yylloc.line))
         diag_error(yylloc, "%s", message);
 }
 
+/* Add a statement, skipping the NULL that an error rule leaves behind. */
 static List *stmts_add(List *stmts, Stmt *stmt)
 {
     return stmt ? list_add(stmts, stmt) : stmts;
 }
 
+/* Only x, p.x and a[i] can be on the left of = or +=. */
 static void check_target(Expr *target)
 {
     if (target->kind != EX_NAME && target->kind != EX_ATTR && target->kind != EX_INDEX)
         diag_error(target->loc, "only a name, a field or a list element can be assigned to");
 }
 
+/* Build an assignment node: x = v, x: T, or x: T = v. */
 static Stmt *assignment(Loc loc, Expr *target, TypeName *annotation, Expr *value)
 {
     Stmt *s = stmt_new(ST_ASSIGN, loc);
@@ -459,6 +509,8 @@ static Stmt *assignment(Loc loc, Expr *target, TypeName *annotation, Expr *value
     return s;
 }
 
+/* Entry point of the parser: start the lexer on the source and run the
+ * Bison parser, yyparse(), which calls yylex() for each token. */
 Program *parse(const char *source)
 {
     result = xalloc(sizeof(Program));

@@ -1,3 +1,4 @@
+/* Small helpers used by every phase: memory, growing lists and strings. */
 #include "util.h"
 
 #include <stdarg.h>
@@ -5,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* calloc that never returns NULL: memory comes back zeroed, and running out
+ * of memory stops the compiler. Memory is never freed; the compiler is a
+ * short-lived program, so this keeps the code simple. */
 void *xalloc(size_t size)
 {
     void *p = calloc(1, size ? size : 1);
@@ -15,6 +19,7 @@ void *xalloc(size_t size)
     return p;
 }
 
+/* realloc with the same out-of-memory check. */
 static void *grow(void *old, size_t size)
 {
     void *p = realloc(old, size);
@@ -25,6 +30,7 @@ static void *grow(void *old, size_t size)
     return p;
 }
 
+/* A new string holding the first n characters of text. */
 char *xstrndup(const char *text, size_t n)
 {
     char *copy = xalloc(n + 1);
@@ -32,6 +38,8 @@ char *xstrndup(const char *text, size_t n)
     return copy;
 }
 
+/* printf into a new string of exactly the right size. The first vsnprintf
+ * only measures the length. */
 char *format(const char *fmt, ...)
 {
     va_list args, again;
@@ -49,11 +57,13 @@ char *format(const char *fmt, ...)
     return text;
 }
 
+/* An empty list of pointers. */
 List *list_new(void)
 {
     return xalloc(sizeof(List));
 }
 
+/* Append an item, doubling the capacity when the list is full. */
 List *list_add(List *list, void *item)
 {
     if (list->count == list->cap) {
@@ -64,6 +74,7 @@ List *list_add(List *list, void *item)
     return list;
 }
 
+/* String builder: append one character, keeping the text 0-terminated. */
 void sb_add(StrBuf *sb, char c)
 {
     if (sb->len + 2 > sb->cap) {
@@ -74,17 +85,20 @@ void sb_add(StrBuf *sb, char c)
     sb->data[sb->len] = '\0';
 }
 
+/* Append a whole string. */
 void sb_text(StrBuf *sb, const char *text)
 {
     while (*text)
         sb_add(sb, *text++);
 }
 
+/* The text built so far ("" if nothing was added). */
 const char *sb_str(StrBuf *sb)
 {
     return sb->data ? sb->data : "";
 }
 
+/* The string in double quotes with escapes, as in the token and tree output. */
 char *quoted(const char *text)
 {
     StrBuf sb = {0};

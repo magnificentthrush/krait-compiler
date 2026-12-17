@@ -1,3 +1,5 @@
+/* DIAGNOSTICS: errors and warnings from every phase. Messages are collected
+ * first, then printed sorted by position with the source line and a caret. */
 #include "diag.h"
 
 #include <stdarg.h>
@@ -5,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* One error or warning. */
 typedef struct Message {
     Loc loc;
     bool is_error;
@@ -16,6 +19,7 @@ static const char *file_name;
 static const char *source_text;
 static List messages;
 
+/* Start a new file: remember its name and text, forget old messages. */
 void diag_init(const char *filename, const char *source)
 {
     file_name = filename;
@@ -23,6 +27,7 @@ void diag_init(const char *filename, const char *source)
     messages.count = 0;
 }
 
+/* Store a message, formatted like printf. */
 static void add(Loc loc, bool is_error, const char *fmt, va_list args)
 {
     Message *m = xalloc(sizeof(Message));
@@ -33,6 +38,8 @@ static void add(Loc loc, bool is_error, const char *fmt, va_list args)
     list_add(&messages, m);
 }
 
+/* Report an error. Compilation goes on so that more errors can be found, but
+ * main() stops before the next phase. */
 void diag_error(Loc loc, const char *fmt, ...)
 {
     va_list args;
@@ -41,6 +48,7 @@ void diag_error(Loc loc, const char *fmt, ...)
     va_end(args);
 }
 
+/* Report a warning. Warnings never stop compilation. */
 void diag_warn(Loc loc, const char *fmt, ...)
 {
     va_list args;
@@ -49,6 +57,7 @@ void diag_warn(Loc loc, const char *fmt, ...)
     va_end(args);
 }
 
+/* Number of errors so far (warnings are not counted). */
 int diag_error_count(void)
 {
     int n = 0;
@@ -57,6 +66,7 @@ int diag_error_count(void)
     return n;
 }
 
+/* Used by the parser to report only the first syntax error of a line. */
 bool diag_error_on_line(int line)
 {
     for (int i = 0; i < messages.count; i++) {
@@ -67,6 +77,8 @@ bool diag_error_on_line(int line)
     return false;
 }
 
+/* diag_mark() and diag_rewind() let a phase try something and take back the
+ * messages it produced (used when guessing the type of a field). */
 int diag_mark(void)
 {
     return messages.count;
@@ -77,6 +89,7 @@ void diag_rewind(int mark)
     messages.count = mark;
 }
 
+/* Sort order: line, then column, then the order the messages were made. */
 static int by_position(const void *a, const void *b)
 {
     const Message *x = *(Message *const *)a;
@@ -106,6 +119,8 @@ static void show_source(Loc loc)
     fprintf(stderr, "\n      | %*s^\n", loc.col - 1, "");
 }
 
+/* Print all messages as file:line:col: error: text, each followed by the
+ * source line and a caret, then the totals. */
 void diag_flush(void)
 {
     int errors = diag_error_count();
