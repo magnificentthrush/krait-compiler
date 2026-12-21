@@ -22,6 +22,15 @@ endif
 
 CC     := gcc
 PYTHON ?= python
+
+# Krait writes 32-bit x86 assembly, and the runtime library is built with the
+# same gcc, so a 64-bit gcc cannot work. Stop here instead of failing later
+# with "invalid instruction suffix for push" on every compiled program.
+ifneq ($(findstring clean,$(MAKECMDGOALS)),clean)
+  ifneq ($(findstring x86_64,$(shell $(CC) -dumpmachine)),)
+    $(error $(CC) is 64-bit ($(shell $(CC) -dumpmachine)). Krait needs a 32-bit MinGW gcc, see README.md)
+  endif
+endif
 CFLAGS := -std=gnu11 -O1 -g -Wall -Wextra -D__USE_MINGW_ANSI_STDIO=1 \
           -Isrc/common -Isrc/frontend -Isrc/backend -Ibuild
 

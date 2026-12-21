@@ -9,8 +9,19 @@ program.py -> tokens -> syntax tree -> checked tree -> three-address code -> x86
 
 ## Build
 
-You need MinGW gcc and [WinFlexBison](https://github.com/lexxmark/winflexbison)
-(`winget install WinFlexBison.win_flex_bison`).
+You need a 32-bit MinGW gcc, Python 3 and
+[WinFlexBison](https://github.com/lexxmark/winflexbison):
+
+```
+winget install BrechtSanders.WinLibs.POSIX.UCRT --architecture x86
+winget install WinFlexBison.win_flex_bison
+winget install Python.Python.3.12
+```
+
+Krait writes 32-bit x86 code, so a 64-bit gcc cannot assemble it. `gcc -dumpmachine`
+should print `i686-w64-mingw32` (or `mingw32`), not `x86_64-...`. The Makefile
+stops with a message if it finds a 64-bit gcc. Restart the terminal after
+installing so the tools are on the PATH.
 
 ```
 mingw32-make
